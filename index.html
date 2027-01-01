@@ -1024,7 +1024,7 @@ function parseEspDriftMs(d) {
 
 function isRecentEspTime(tStr, epVal) {
   const drift = parseEspDriftMs({ time: tStr, ep: epVal });
-  return (drift !== null && Math.abs(drift) <= 18000);
+  return (drift !== null && Math.abs(drift) <= 25000);
 }
 
 function clearOfflineUI(msg) {
@@ -1051,7 +1051,7 @@ function syncModuleTime(mode, forceNow) {
       .then(() => { espClockOffsetMs = 0; espClockSynced = true; setTimeout(pollLocalOnce, 80); })
       .catch(()=>{});
   } else if (mode === 'online' && cmdRef && fbConnected && fbVerified && !isBlockedSelf) {
-    const n = new Date(Date.now() + 350);
+    const n = new Date(Date.now() + 650);
     cmdRef.set({
       action: 'sync_time', y: n.getFullYear(), mo: n.getMonth()+1, d: n.getDate(),
       h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds(), timestamp: nextTs()
@@ -1401,22 +1401,9 @@ function updateUI(d) {
   const nowTime = Date.now();
   if ((d.time || d.ep) && (localConnected || fbVerified)) {
     const drift = parseEspDriftMs(d);
-    if (drift !== null) {
-      if (Math.abs(drift) <= 2500) {
-        espClockOffsetMs = 0;
-        espClockSynced = true;
-      } else {
-        espClockOffsetMs = drift;
-        espClockSynced = true;
-        // 🕒 જો ESP32 ની ઘડિયાળ ૨ સેકન્ડથી વધુ આગળ-પાછળ હોય તો ઓટો-સિંક કરો
-        if (nowTime - lastAutoTimeSync >= 10000) {
-          syncModuleTime(localConnected ? 'local' : 'online', true);
-        }
-      }
-      renderLiveClock();
-    } else if (d.time) {
-      const clk = String(d.time);
-      if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+    // 🕒 જો ફિઝિકલ ESP32 બોક્સની ઘડિયાળ ૪ સેકન્ડથી વધુ આગળ-પાછળ હોય તો બેકગ્રાઉન્ડમાં ઓટો-સિંક કરો
+    if (drift !== null && Math.abs(drift) >= 4000 && (nowTime - lastAutoTimeSync >= 30000)) {
+      syncModuleTime(localConnected ? 'local' : 'online', true);
     }
   }
   if (d.nextSch !== undefined) {
@@ -1536,8 +1523,7 @@ function switchView(v) {
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = "toast-show"; setTimeout(() => t.className = "", 2600); }
 
 function renderLiveClock() {
-  const baseMs = (localConnected || fbVerified) && espClockSynced ? (Date.now() + espClockOffsetMs) : Date.now();
-  const now = new Date(baseMs);
+  const now = new Date();
   const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   let h12 = now.getHours() % 12 || 12;
   let hh = String(h12).padStart(2, '0');
@@ -1571,7 +1557,7 @@ buildDashboardGrid();
 buildChakraImage();
 updateBackupUI();
 updateLocalClock();
-setInterval(updateLocalClock, 250);
+setInterval(updateLocalClock, 200);
 bootFirebase();
 startLocalPoll();
 checkFirstTimeName();
