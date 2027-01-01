@@ -1,15 +1,23 @@
 {
-  "name": "Sarvopari Dham",
-  "short_name": "Sarvopari",
-  "start_url": "/",
+  "name": "Sarvopari Dham Light",
+  "short_name": "Sarvopari Light",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#2b1b0e",
+  "background_color": "#060812",
+  "theme_color": "#070a14",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

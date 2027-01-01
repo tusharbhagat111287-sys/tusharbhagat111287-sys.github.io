@@ -1,0 +1,12 @@
+{
+  "appId": "com.sarvoparidham.light",
+  "appName": "Sarvopari Light",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

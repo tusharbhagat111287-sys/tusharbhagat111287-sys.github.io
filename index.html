@@ -1,403 +1,1557 @@
-<!DOCTYPE HTML>
-<html>
+<!DOCTYPE html>
+<html lang="gu">
 <head>
-  <meta charset='UTF-8'>
-  <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'>
-  <meta name='theme-color' content='#121212'>
-  <title>Sarvopari Dham Online</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg">
-  
-  <!-- 🟢 ફિક્સ: async કાઢીને defer મૂક્યું જેથી પહેલી જ વારમાં 100% ઓનલાઇન કનેક્ટ થાય 🟢 -->
-  <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070a14">
+<title>SARVOPARI DHAM LIGHT</title>
+<meta property="og:title" content="SARVOPARI DHAM LIGHT">
+<meta property="og:description" content="Sarvopari Dham Smart 10-Channel Light Remote">
+<meta property="og:image" content="https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://sarvopari-liths-default-rtdb.firebaseio.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="dns-prefetch" href="https://sarvopari-liths-default-rtdb.firebaseio.com">
+<link rel="manifest" href="manifest.json?v=7">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg">
 
-  <style>
-    :root { --gold1:#BF953F; --gold2:#FCF6BA; --gold3:#B38728; --gold4:#FBF5B7; --gold5:#AA771C; }
-    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none;}
-    body{font-family:'Segoe UI', sans-serif; background:radial-gradient(circle at top, #221533 0%, #0f0f12 70%); color:#f0e6d2; margin:0; text-align:center; min-height:100vh; padding-bottom:70px; touch-action:manipulation;}
-    
-    .nav{background:rgba(15,15,18,0.92); backdrop-filter:blur(10px); padding:10px; display:flex; justify-content:space-around; font-weight:bold; border-bottom:1px solid rgba(255,215,0,0.2); position:sticky; top:0; z-index:100;}
-    .nav a{color:#999; text-decoration:none; padding:7px 22px; border-radius:20px; transition:0.2s; cursor:pointer; font-size:13px;}
-    .nav a.act{background:linear-gradient(135deg, var(--gold1), var(--gold2), var(--gold3)); color:#000; box-shadow:0 0 12px rgba(255,215,0,0.4);}
-    
-    .c{padding:8px; max-width:800px; margin:auto;}
-    .card{background:rgba(32,32,38,0.88); padding:12px; margin-bottom:10px; border-radius:14px; border:1px solid rgba(255,255,255,0.08); box-shadow:0 6px 15px rgba(0,0,0,0.45); transition:border-color 0.15s, box-shadow 0.15s;}
-    .card.active-card{border-color:rgba(0,230,118,0.55); box-shadow:0 0 14px rgba(0,230,118,0.18);}
-    
-    .stat-row{display:flex; justify-content:space-between; align-items:center; margin-top:12px;}
-    .time-text{font-size:26px; font-weight:bold; white-space:nowrap; padding-top:4px; background:linear-gradient(to right,#B38728 0%,#FBF5B7 25%,#B38728 50%,#FBF5B7 75%,#B38728 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0px 4px 6px rgba(0,0,0,0.6));}
-    
-    .murti-wrap{position:relative; width:94px; height:94px; display:flex; align-items:center; justify-content:center; margin:0 5px;}
-    .murti-wrap:before{content:''; position:absolute; width:145%; height:145%; border-radius:50%; background:repeating-conic-gradient(from 0deg,rgba(255,215,0,0.85) 0deg 6deg,rgba(255,140,0,0) 6deg 24deg); filter:blur(5px); animation:spin 8s linear infinite;}
-    .murti-wrap:after{content:''; position:absolute; width:94px; height:94px; border-radius:50%; box-shadow:0 0 22px 8px rgba(255,215,0,0.55);}
-    @keyframes spin{to{transform:rotate(360deg);}}
-    .center-murti {position:relative; z-index:1; width:88px; height:88px; border-radius:50%; border:2px solid #FFD700; box-shadow:0 0 10px rgba(255, 215, 0, 0.8); object-fit:cover;}
+<style>
+:root{
+  color-scheme:dark;
+  --bg-deep:#060812;
+  --glass-bg:linear-gradient(155deg,#1d243b 0%,#12172a 50%,#0b0f1d 100%);
+  --glass-border:rgba(255,255,255,0.14);
+  --glass-top:rgba(255,255,255,0.3);
+  --emerald:#00f59b;
+  --cyan:#38e8ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100vh}
+body{
+  font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+  background-color:var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse 90% 42% at 50% 0%,rgba(110,72,225,0.32) 0%,rgba(24,18,58,0.14) 55%,transparent 100%),
+    radial-gradient(circle at 12% 48%,rgba(0,196,255,0.09) 0%,transparent 45%),
+    radial-gradient(circle at 88% 78%,rgba(245,184,65,0.09) 0%,transparent 45%);
+  color:#eef2ff;
+  padding-bottom:max(14px,env(safe-area-inset-bottom));
+  text-align:center;
+  user-select:none;
+  touch-action:manipulation;
+}
 
-    .badge-col{display:flex; flex-direction:column; gap:4px; align-items:flex-end;}
-    .badge{font-size:9px; padding:3px 7px; border-radius:6px; font-weight:bold; background:#4caf50; color:#fff; letter-spacing:1px;}
-    .badge.offline{background:#f44336;}
-    .badge.local{background:#ff9800;}
-    .status-msg{color:#69f0ae; font-weight:700; font-size:12px; margin-top:8px; background:rgba(0,0,0,0.35); padding:6px; border-radius:8px;}
-    
-    /* 🟢 Master Quick Control Bar 🟢 */
-    .master-bar{display:flex; gap:8px; margin-bottom:10px;}
-    .m-btn{flex:1; border:none; padding:9px 0; border-radius:10px; font-weight:bold; font-size:11px; color:#fff; cursor:pointer; box-shadow:0 3px 6px rgba(0,0,0,0.4); transition:transform 0.06s;}
-    .m-btn:active{transform:scale(0.92);}
-    .m-on{background:linear-gradient(135deg,#00c853,#1b5e20);}
-    .m-off{background:linear-gradient(135deg,#d50000,#7f0000);}
-    .m-auto{background:linear-gradient(135deg,#ff9800,#e65100);}
+.nav-tabs{
+  position:sticky;top:0;z-index:100;
+  padding:5px 10px;
+  display:flex;justify-content:center;
+  background:rgba(8,11,22,0.96);
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  box-shadow:0 4px 14px rgba(0,0,0,0.48);
+}
+.nav-pill{
+  display:flex;gap:5px;padding:3px;
+  border-radius:14px;
+  background:#111629;
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,0.45);
+  width:100%;max-width:340px;
+}
+.nt-btn{
+  flex:1;padding:7px 14px;border-radius:11px;
+  font-weight:700;font-size:12px;letter-spacing:1.1px;
+  background:transparent;color:rgba(220,230,255,0.62);
+  border:1px solid transparent;cursor:pointer;
+}
+.nt-btn.act{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(56,232,255,0.28) 0%,rgba(124,77,255,0.34) 100%);
+  border:1px solid rgba(110,235,255,0.5);
+  box-shadow:0 3px 10px rgba(0,229,255,0.24),inset 0 1px 1px rgba(255,255,255,0.4);
+  text-shadow:0 0 8px rgba(56,232,255,0.7);
+}
 
-    .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-    .card-hdr{display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:8px;}
-    .led-dot{width:8px; height:8px; border-radius:50%; background:#555; transition:0.1s;}
-    .led-dot.on{background:#00e676; box-shadow:0 0 8px #00e676;}
-    h4{margin:0; color:#f9d976; font-size:12px;}
-    
-    .btn-row { display:flex; flex-direction:row; gap:8px; justify-content:space-between; }
-    .btn, .btn-a {
-      flex:1; border:none; padding:9px 0; border-radius:20px; font-weight:bold; cursor:pointer; color:#fff; font-size:10.5px; transition:transform 0.05s; box-shadow:0 3px 5px rgba(0,0,0,0.4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    }
-    .btn:active, .btn-a:active { transform:scale(0.91); }
-    
-    .btn.on { background:linear-gradient(180deg, #00e676, #1b5e20); box-shadow:0 0 10px rgba(0,230,118,0.6); color:#000; }
-    .btn.off { background:linear-gradient(180deg, #9c27b0, #4a148c); box-shadow:0 0 8px rgba(156,39,176,0.4); }
-    .btn-a.is-auto { background:linear-gradient(180deg, #ff9800, #e65100); box-shadow:0 0 8px rgba(255,152,0,0.5); }
-    .btn-a.is-manual { background:linear-gradient(180deg, #546e7a, #37474f); }
+.c{padding:6px 9px 6px;max-width:600px;margin:auto}
 
-    #settings { display:none; text-align:left; }
-    .tabs{display:flex; overflow-x:auto; padding:8px 0; gap:6px;}
-    .tb{background:#222; color:#BF953F; border:1px solid #BF953F; padding:6px 12px; border-radius:15px; white-space:nowrap; font-weight:bold; font-size:12px; cursor:pointer;}
-    .tb.act{background:linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C); color:#000; border:none;}
-    .tc{display:none;} .tc.act{display:block;}
-    .cd{background:#141418; padding:8px 10px; margin-bottom:10px; border-radius:10px; border-left:4px solid transparent; box-shadow:0 2px 4px rgba(0,0,0,0.3);}
-    .hd{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-weight:bold; font-size:12px;}
-    .rw{display:flex; justify-content:space-between; align-items:center; background:#1e1e24; padding:4px 8px; margin-bottom:4px; border-radius:6px; font-size:11px; color:#aaa; font-weight:bold;}
-    .time-box{display:flex; align-items:center; gap:4px;}
-    .time-box input, .time-box select{background:#222; color:#BF953F; border:1px solid #BF953F; padding:2px; border-radius:4px; font-size:12px; font-weight:bold; text-align:center;}
-    .sw{position:relative; width:30px; height:16px;} .sw input{display:none;} 
-    .sw span{position:absolute; top:0; left:0; right:0; bottom:0; background:#444; border-radius:16px; cursor:pointer;} 
-    .sw span:before{content:''; position:absolute; width:12px; height:12px; left:2px; bottom:2px; background:#fff; border-radius:50%; transition:0.25s;} 
-    input:checked+span{background:linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);} input:checked+span:before{transform:translateX(14px); background:#000;}
-    .btn-save{background:linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C); color:#000; border:none; padding:12px; width:100%; font-weight:bold; font-size:14px; cursor:pointer; margin-top:10px; text-transform:uppercase; border-radius:8px; box-shadow:0 4px 6px rgba(0,0,0,0.4);}
-    .btn-save:active{transform:scale(0.98);}
-    #toast{visibility:hidden; min-width:200px; background:#00c853; color:#fff; text-align:center; border-radius:20px; padding:10px; position:fixed; z-index:1000; left:50%; bottom:70px; transform:translateX(-50%); font-size:13px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.5);} 
-    #toast.show{visibility:visible;}
-    .footer{text-align:center; color:#ffffff; font-size:13px; margin-top:22px; padding-bottom:30px; font-weight:bold; text-shadow:0 0 8px #9c27b0, 0 0 15px #9c27b0;}
-  </style>
+.hero-card{
+  position:relative;
+  border-radius:20px;
+  padding:8px 10px 9px;
+  margin-bottom:10px;
+  background:linear-gradient(160deg,#25203c 0%,#141830 45%,#0b0f1f 100%);
+  border:1px solid rgba(255,215,110,0.26);
+  border-top:1px solid rgba(255,238,180,0.42);
+  box-shadow:0 8px 20px rgba(0,0,0,0.48),inset 0 1px 0 rgba(255,255,255,0.16);
+  overflow:hidden;
+  contain:layout style;
+}
+
+.stat-hdr{
+  position:relative;z-index:5;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-bottom:5px;cursor:pointer;
+}
+.hdr-txt{
+  font-weight:900;font-size:16.5px;letter-spacing:1.3px;
+  color:#ffe38a;
+  background:linear-gradient(120deg,#f0b630 0%,#fff6c8 26%,#ffd24c 50%,#fff7d2 74%,#e8a922 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hdr-ico{font-size:16px;line-height:1}
+.hdr-flag{width:18px;height:18px;flex-shrink:0}
+
+.mode-bar{
+  position:relative;z-index:5;
+  background:rgba(5,8,18,0.62);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:10px;
+  padding:4.5px 10px;
+  margin-bottom:4px;
+  font-size:10.5px;color:rgba(210,220,245,0.75);
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:inset 0 1px 5px rgba(0,0,0,0.45);
+}
+.mode-bar span{font-weight:700;letter-spacing:0.2px}
+.mode-online{color:#00f59b}
+.mode-local{color:#ffb74d}
+.mode-off{color:#ff5c72}
+
+.stat-row{
+  position:relative;
+  display:flex;align-items:stretch;justify-content:space-between;
+  gap:4px;padding:7px 2px 5px 3px;
+}
+
+.murti-wrap{
+  position:relative;
+  width:122px;height:122px;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  align-self:center;
+  isolation:isolate;contain:layout style;transform:translateZ(0);
+}
+.murti-rays{
+  position:absolute;top:50%;left:50%;
+  width:170px;height:170px;margin:-85px 0 0 -85px;
+  pointer-events:none;z-index:1;
+  will-change:transform;transform:translate3d(0,0,0);
+  animation:mSpin 18s linear infinite;
+}
+@keyframes mSpin{0%{transform:translate3d(0,0,0) rotate(0deg)}100%{transform:translate3d(0,0,0) rotate(360deg)}}
+.center-murti{
+  position:relative;z-index:3;
+  width:118px;height:118px;border-radius:50%;
+  border:3px solid #ffdd76;
+  box-shadow:0 0 20px rgba(255,212,78,0.85),0 0 36px rgba(255,180,40,0.34);
+  object-fit:cover;display:block;
+}
+
+.right-info{
+  position:relative;z-index:5;
+  flex:1;min-width:0;min-height:122px;
+  display:flex;flex-direction:column;
+  align-items:flex-end;justify-content:space-between;
+  padding:2px 0 0;
+}
+.badge-col{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.badge{
+  font-size:10px;padding:4px 10px;border-radius:16px;
+  font-weight:800;letter-spacing:0.6px;
+  background:linear-gradient(135deg,#00c853,#009624);
+  color:#fff;border:1px solid rgba(255,255,255,0.3);
+  box-shadow:0 2px 6px rgba(0,0,0,0.35),inset 0 1px 1px rgba(255,255,255,0.35);
+}
+.badge.offline{background:linear-gradient(135deg,#ff3d57,#c62828)}
+.badge.local{background:linear-gradient(135deg,#ff9800,#ef6c00)}
+
+.time-text{
+  font-family:'Segoe UI',Roboto,sans-serif;
+  font-size:clamp(22px,6.8vw,29.5px);
+  font-weight:700;letter-spacing:-0.6px;
+  cursor:pointer;line-height:1.08;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;text-align:right;margin-bottom:-2px;
+  color:#ffe799;
+  background:linear-gradient(to right,#D19B2B 0%,#FFF8D2 25%,#E0AC3A 50%,#FFF9D9 75%,#D19B2B 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+.status-msg{
+  position:relative;z-index:5;margin-top:6px;
+  background:linear-gradient(180deg,#050a14,#091020);
+  color:var(--emerald);
+  font-weight:800;font-size:13.5px;letter-spacing:0.6px;
+  text-transform:uppercase;text-align:left;
+  padding:8px 12px;border-radius:12px;
+  border:1px solid rgba(0,245,155,0.26);
+  border-left:4px solid var(--emerald);
+  box-shadow:inset 0 2px 7px rgba(0,0,0,0.7);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.health-bar{
+  position:relative;z-index:5;margin-top:5px;
+  background:rgba(5,9,20,0.72);
+  border:1px solid rgba(56,232,255,0.2);
+  border-radius:10px;padding:5px 9px;
+  font-size:10.8px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.next-txt{color:#9ef4ff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;flex:1;min-width:0}
+.h-chips{display:flex;gap:5px;flex-shrink:0;align-items:center}
+.h-chip{
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);
+  padding:2px 6.5px;border-radius:8px;font-size:10px;font-weight:800;
+  color:#d8e6ff;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+
+/* 🟢 ઓરિજિનલ રિમોટ બટનો (એમનામ જ રાખ્યા છે) 🟢 */
+.master-bar{display:flex;gap:8px;margin-bottom:10px}
+.m-btn{
+  flex:1;border:none;padding:9px 0;border-radius:10px;
+  font-weight:bold;font-size:11px;color:#fff;cursor:pointer;
+  box-shadow:0 3px 6px rgba(0,0,0,0.4);transition:0.08s;
+}
+.m-btn:active{transform:scale(0.93)}
+.m-on{background:linear-gradient(135deg,#00c853,#1b5e20)}
+.m-off{background:linear-gradient(135deg,#d50000,#7f0000)}
+.m-auto{background:linear-gradient(135deg,#ff9800,#e65100)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.l-card{
+  background:rgba(32,32,38,0.88);
+  padding:10px;margin-bottom:0;border-radius:14px;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 6px 15px rgba(0,0,0,0.45);
+  transition:0.2s;
+}
+.l-card.active-card{
+  border-color:rgba(76,175,80,0.55);
+  box-shadow:0 0 15px rgba(76,175,80,0.2);
+}
+.card-hdr{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.led-dot{width:8px;height:8px;border-radius:50%;background:#555;transition:0.1s;flex-shrink:0}
+.led-dot.on{background:#00e676;box-shadow:0 0 8px #00e676}
+.l-card h4{margin:0;color:#f9d976;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.btn-row{display:flex;flex-direction:row;gap:8px;justify-content:space-between}
+.btn,.btn-a{
+  flex:1;border:none;padding:9px 0;border-radius:20px;
+  font-weight:bold;cursor:pointer;color:#fff;font-size:10.5px;
+  transition:0.06s;box-shadow:0 3px 5px rgba(0,0,0,0.4);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.btn:active,.btn-a:active{transform:scale(0.92)}
+.btn.on{background:linear-gradient(180deg,#00e676,#1b5e20);box-shadow:0 0 10px rgba(0,230,118,0.6);color:#000}
+.btn.off{background:linear-gradient(180deg,#9c27b0,#4a148c);box-shadow:0 0 8px rgba(156,39,176,0.4)}
+.btn-a.is-auto{background:linear-gradient(180deg,#ff9800,#e65100);box-shadow:0 0 8px rgba(255,152,0,0.5)}
+.btn-a.is-manual{background:linear-gradient(180deg,#546e7a,#37474f)}
+
+.footer-sig{
+  margin-top:8px;font-size:10px;
+  color:rgba(210,222,255,0.52);
+  font-weight:700;letter-spacing:1.1px;
+}
+
+.blk-banner{
+  display:none;background:linear-gradient(135deg,#611425,#330a13);
+  border:1px solid #ff4d6d;color:#ffb3c1;border-radius:12px;
+  padding:8px 12px;margin-bottom:8px;font-size:12px;font-weight:800;
+}
+
+/* SETTINGS */
+#view-sett{display:none;text-align:left}
+#set-title{
+  font-size:14px;font-weight:800;letter-spacing:0.8px;text-align:center;
+  margin-bottom:8px;padding:9px 12px;border-radius:13px;
+  background:#141a2e;border:1px solid rgba(255,255,255,0.12);color:#ffd54f;
+}
+.bkp-bar{
+  background:linear-gradient(155deg,#132038,#0c1324);
+  border:1px solid rgba(56,232,255,0.28);
+  border-radius:14px;padding:9px 11px;margin-bottom:10px;
+}
+.bkp-stat{
+  font-size:11px;font-weight:700;color:#cdefff;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-bottom:7px;
+}
+.bkp-btns{display:flex;gap:7px}
+.bkp-btn{
+  flex:1;padding:9px 6px;border-radius:11px;border:none;cursor:pointer;
+  font-size:11.5px;font-weight:900;letter-spacing:0.3px;
+}
+.bkp-btn:active{transform:scale(0.96)}
+.bkp-restore{background:linear-gradient(135deg,#38e8ff,#0097a7);color:#031c24}
+.bkp-save{background:linear-gradient(135deg,#ffd54f,#f57c00);color:#1a0f00}
+
+.set-tabs{display:flex;overflow-x:auto;gap:6px;padding:4px 0 10px;-webkit-overflow-scrolling:touch}
+.set-tb{
+  background:#151b30;border:1px solid rgba(255,255,255,0.14);
+  color:rgba(220,230,255,0.75);padding:8px 13px;border-radius:11px;
+  font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;flex-shrink:0;
+}
+.set-tb.act{
+  background:linear-gradient(135deg,#ffb74d,#f57c00);
+  color:#0a0a0a;border-color:rgba(255,235,170,0.7);
+  box-shadow:0 4px 12px rgba(255,152,0,0.38);
+}
+.tc{display:none}.tc.act{display:block}
+.cd{
+  background:var(--glass-bg);
+  padding:11px;margin-bottom:9px;border-radius:14px;
+  border:1px solid rgba(255,255,255,0.12);
+  border-top:1px solid rgba(255,255,255,0.22);
+  border-left:4px solid #ff9800;
+  box-shadow:0 5px 14px rgba(0,0,0,0.38);
+}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-weight:800;font-size:12.5px}
+.rw{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:6px;background:#0a0f1f;
+  border:1px solid rgba(255,255,255,0.08);
+  padding:6px 10px;border-radius:9px;font-size:11.5px;font-weight:700;color:rgba(220,232,255,0.8);
+}
+.tm-sel{
+  appearance:none;-webkit-appearance:none;
+  padding:5px 8px;border-radius:8px;
+  background:#1c233a;color:#fff;font-weight:700;font-size:12.5px;
+  border:1px solid rgba(255,255,255,0.22);outline:none;text-align:center;
+}
+.tm-sel option{background:#12172a;color:#fff}
+.sw{position:relative;display:inline-block;width:42px;height:22px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;cursor:pointer;inset:0;background:#2a314a;border:1px solid rgba(255,255,255,0.18);transition:background-color .2s;border-radius:22px}
+.sw span:before{position:absolute;content:'';height:16px;width:16px;left:2px;bottom:2px;background:#d0d8f0;transition:transform .2s;border-radius:50%}
+input:checked+span{background:linear-gradient(135deg,#00e676,#00b248);border-color:rgba(140,255,200,0.6)}
+input:checked+span:before{transform:translateX(20px);background:#fff}
+
+.sync-btn{
+  background:linear-gradient(135deg,#00e676 0%,#00a854 100%);
+  color:#042012;border:1px solid rgba(180,255,220,0.65);
+  padding:14px;width:100%;border-radius:15px;
+  font-weight:900;font-size:14px;letter-spacing:0.7px;
+  cursor:pointer;margin-top:8px;
+  box-shadow:0 8px 18px rgba(0,230,118,0.32);
+}
+.sync-btn:active{transform:scale(0.98)}
+
+#toast{
+  visibility:hidden;background:#121a2e;color:#fff;
+  border:1px solid rgba(0,245,155,0.5);
+  padding:10px 22px;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  border-radius:30px;z-index:2100;font-weight:700;font-size:13px;
+  box-shadow:0 10px 24px rgba(0,0,0,0.65);
+  white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast-show{visibility:visible !important;animation:fade 2.6s ease}
+@keyframes fade{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(4,6,14,0.88);
+  z-index:1500;justify-content:center;align-items:center;padding:16px;
+}
+.modal-content{
+  background:linear-gradient(160deg,#181f36,#0c1020);
+  width:100%;max-width:480px;max-height:86vh;
+  border-radius:20px;border:1px solid rgba(0,245,155,0.45);
+  border-top:1px solid rgba(180,255,230,0.5);
+  box-shadow:0 20px 44px rgba(0,0,0,0.75);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.modal-header{
+  padding:13px 15px;background:#1f2742;color:#8affcf;
+  font-weight:800;font-size:14.5px;letter-spacing:0.5px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.close-btn{
+  background:linear-gradient(135deg,#ff4757,#d50032);
+  border:1px solid rgba(255,180,190,0.4);color:#fff;
+  font-size:11.5px;font-weight:800;padding:7px 14px;border-radius:10px;cursor:pointer;
+}
+.track-list{overflow-y:auto;padding:12px;flex:1;text-align:left;-webkit-overflow-scrolling:touch}
+
+.log-row{
+  background:#141b30;border:1px solid rgba(255,255,255,0.09);
+  border-left:4px solid #38e8ff;border-radius:12px;
+  padding:9px 11px;margin-bottom:8px;text-align:left;
+}
+.log-row.l-auto{border-left-color:#00f59b;background:linear-gradient(155deg,#102921,#11182c)}
+.log-row.l-pwr{border-left-color:#ffd54f;background:linear-gradient(155deg,#2a2310,#131624)}
+.log-row.l-sync{border-left-color:#29b6f6}
+.log-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.log-msg{font-size:13px;font-weight:800;color:#fff}
+.log-badge{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:9px;background:#1e2944;color:#9ef4ff;flex-shrink:0}
+.log-badge.b-auto{background:#0b4f34;color:#8affcf}
+.log-badge.b-pwr{background:#4d3808;color:#ffe082}
+.log-time{font-size:11px;color:rgba(205,220,250,0.72);font-weight:700}
+
+.dlg-body{padding:16px;text-align:center}
+.dlg-sub{font-size:12.5px;color:rgba(215,228,255,0.78);margin:0 0 12px;line-height:1.45}
+.dlg-inp{
+  width:100%;padding:12px 14px;border-radius:12px;
+  background:#090e1c;color:#fff;font-size:15px;font-weight:700;
+  border:1.5px solid rgba(56,232,255,0.45);outline:none;text-align:center;
+  margin-bottom:12px;user-select:text;
+}
+.dlg-btn{
+  width:100%;padding:12px;border-radius:12px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#00e676,#00a854);color:#042012;
+  font-weight:900;font-size:14px;letter-spacing:0.6px;
+}
+
+.adm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.adm-stat{background:#0c1224;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 4px;text-align:center}
+.adm-stat-n{font-size:19px;font-weight:900;line-height:1.15}
+.adm-stat-l{font-size:10px;font-weight:700;color:rgba(210,222,255,0.7);margin-top:2px}
+.adm-last{background:rgba(56,232,255,0.08);border:1px solid rgba(56,232,255,0.25);border-radius:11px;padding:8px 11px;margin-bottom:10px;font-size:11.5px;color:#cdefff;text-align:left;line-height:1.4}
+.u-card{background:#141b30;border:1px solid rgba(255,255,255,0.1);border-left:4px solid #546e7a;border-radius:13px;padding:10px 11px;margin-bottom:8px;text-align:left}
+.u-card.u-on{border-left-color:#00f59b;background:linear-gradient(155deg,#102a24,#11182c)}
+.u-card.u-blk{border-left-color:#ff4d6d;background:linear-gradient(155deg,#2c121b,#141322)}
+.u-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.u-name{font-size:13.5px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-pill{font-size:9.5px;font-weight:800;padding:2.5px 7px;border-radius:10px;flex-shrink:0}
+.u-pill.on{background:#00c853;color:#031e0d}.u-pill.off{background:#2d3752;color:#b8c7ea}.u-pill.blk{background:#ff3d57;color:#fff}
+.u-meta{font-size:11px;color:rgba(210,224,255,0.72);line-height:1.45}
+.u-acts{display:flex;gap:6px;margin-top:7px}
+.u-btn{flex:1;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#1c2540;color:#e4edff;font-size:11px;font-weight:800;cursor:pointer}
+.u-btn.red{background:#471724;border-color:rgba(255,82,82,0.45);color:#ff9aa8}.u-btn.grn{background:#0e3d2a;border-color:rgba(0,245,155,0.45);color:#8affcf}
+.adm-tools{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px}
+.adm-row{display:flex;gap:6px;align-items:center}
+.adm-row input{flex:1;padding:9px 10px;border-radius:10px;background:#090e1c;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:13px;font-weight:700;outline:none;user-select:text}
+.adm-row button{padding:9px 13px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(135deg,#ffb74d,#f57c00);color:#0b0b0b;font-size:11.5px;font-weight:900;white-space:nowrap}
+
+@media(max-width:375px){
+  .murti-wrap{width:108px;height:108px}
+  .center-murti{width:104px;height:104px}
+  .murti-rays{width:150px;height:150px;margin:-75px 0 0 -75px}
+  .right-info{min-height:108px}
+  .time-text{font-size:22.5px}
+  .hdr-txt{font-size:14.5px}
+}
+</style>
 </head>
 <body>
-  
-  <div class='nav'>
-    <a id="navDash" class='act' onclick="switchTab('dash')">DASHBOARD</a>
-    <a id="navSet" onclick="switchTab('set')">SETTINGS</a>
+<div class="nav-tabs">
+  <div class="nav-pill">
+    <button class="nt-btn act" id="tab-dash" onclick="switchView('dash')">DASHBOARD</button>
+    <button class="nt-btn" id="tab-sett" onclick="switchView('sett')">SETTINGS</button>
   </div>
-  
-  <div id='toast'>Done!</div>
+</div>
 
-  <div class="c">
-    <div id="dashboard">
-      <div class="card" style="margin-bottom: 8px;">
-        <div style="color:#FFFFFF; font-weight:900; font-size: 18px; margin-bottom:10px; margin-top:4px; text-shadow: 0 0 8px #9c27b0, 0 0 15px #9c27b0;">🔴🙏 SARVOPARI DHAM LIGHT 🙏🔴</div>
-        
-        <div class="stat-row">
-          <div id="clock" class="time-text">--:--</div>
-          <div class="murti-wrap"><img src="https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg" class="center-murti" alt="Bhagwan Darshan"></div>
-          <div class="badge-col">
-            <span id="appNetBadge" class="badge offline">CONNECTING...</span>
-            <span id="espNetBadge" class="badge offline">ESP WAIT</span>
-          </div>
+<div class="c">
+  <div id="blkBanner" class="blk-banner">🚫 આ ફોનને એડમિન દ્વારા બ્લોક કરવામાં આવ્યો છે.</div>
+
+  <div id="view-dash">
+    <div class="hero-card">
+      <div class="stat-hdr" onclick="handleHeaderTap()">
+        <span class="hdr-ico">🙏</span>
+        <svg class="hdr-flag" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="flagRed1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff5252"/><stop offset="55%" stop-color="#e50914"/><stop offset="100%" stop-color="#9e0008"/></linearGradient></defs>
+          <line x1="5" y1="3" x2="5" y2="22" stroke="#ffd966" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6 4 L21 9.2 L6 14.4 Z" fill="url(#flagRed1)"/>
+        </svg>
+        <span class="hdr-txt">SARVOPARI DHAM LIGHT</span>
+        <svg class="hdr-flag" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="flagRed2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff5252"/><stop offset="55%" stop-color="#e50914"/><stop offset="100%" stop-color="#9e0008"/></linearGradient></defs>
+          <line x1="5" y1="3" x2="5" y2="22" stroke="#ffd966" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6 4 L21 9.2 L6 14.4 Z" fill="url(#flagRed2)"/>
+        </svg>
+        <span class="hdr-ico">🙏</span>
+      </div>
+      <div class="mode-bar">
+        <span id="modeLabel" class="mode-local">⏳ CONNECTING...</span>
+        <span id="modeIP" style="font-size:10px;color:rgba(200,215,245,0.65)">Connecting</span>
+      </div>
+      <div class="stat-row">
+        <div class="murti-wrap">
+          <img id="raysImg" class="murti-rays" alt="" aria-hidden="true">
+          <img src="./icon.png" onerror="this.onerror=null;this.src='https://i.ibb.co/999CRL59/IMG-20260606-214127.jpg';" class="center-murti" alt="Bhagwan Darshan">
         </div>
-        <div id="statusMsg" class="status-msg">⚡ SYSTEM READY</div>
+        <div class="right-info">
+          <div class="badge-col">
+            <span id="netBadge" class="badge local">WAIT</span>
+            <span id="espBadge" class="badge offline" style="display:none">LOCAL</span>
+          </div>
+          <div id="clock" class="time-text" onclick="handleClockTap()">--:--</div>
+        </div>
       </div>
-
-      <!-- 🟢 નવું માસ્ટર કંટ્રોલ બાર 🟢 -->
-      <div class="master-bar">
-        <button class="m-btn m-on" onclick="masterCmd('all_on')">⚡ ALL ON</button>
-        <button class="m-btn m-off" onclick="masterCmd('all_off')">🌙 ALL OFF</button>
-        <button class="m-btn m-auto" onclick="masterCmd('all_auto')">🔄 ALL AUTO</button>
+      <div id="statusMsg" class="status-msg">⚡ CONNECTING...</div>
+      <div class="health-bar">
+        <div class="next-txt">🔜 <span id="nextSch">--</span></div>
+        <div class="h-chips">
+          <span id="boxTemp" class="h-chip">🌡️ --°C</span>
+          <span id="wifiSig" class="h-chip">📶 --%</span>
+        </div>
       </div>
-
-      <div class='grid' id='buttonsGrid'></div>
-      <div class='footer'>SARVOPARI DHAM LIGHT GLOBAL REMOTE 22.12.2026</div>
     </div>
 
-    <div id="settings">
-      <div class='tabs' id='settingsTabs'></div>
-      <div id='settingsContent'></div>
+    <!-- 🟢 ઓરિજિનલ રિમોટ બટનો 🟢 -->
+    <div class="master-bar">
+      <button class="m-btn m-on" onclick="masterCmd('all_on')">⚡ ALL ON</button>
+      <button class="m-btn m-off" onclick="masterCmd('all_off')">🌙 ALL OFF</button>
+      <button class="m-btn m-auto" onclick="masterCmd('all_auto')">🔄 ALL AUTO</button>
     </div>
+
+    <div class="grid" id="buttonsGrid"></div>
+    <div class="footer-sig">SARVOPARI DHAM LIGHT GLOBAL APK SMARAN,V7*1-1-2027</div>
   </div>
 
-  <script>
-    const names = ["1. Sinhasan Jalar 1", "2. Sabha Jalar 2", "3. Sabha Jalar 3", "4. Zumar 1", "5. Zumar 2", "6. Zumar 3", "7. Ghumat", "8. Border", "9. Sound room", "10. Vakta Light"];
-    const slotNames = ["S1: All Day 1", "S2: All Day 2", "S3: Mon-Sat 1", "S4: Mon-Sat 2", "S5: Mon-Sat 3", "S6: Mon-Sat 4", "S7: Tue Only 1", "S8: Tue Only 2", "S9: Sat Only 1", "S10: Sat Only 2", "S11: Sun Only 1", "S12: Sun Only 2"];
-    const slotColors = ["#4CAF50", "#8BC34A", "#9C27B0", "#BA68C8", "#E91E63", "#F06292", "#FFEB3B", "#FBC02D", "#FF9800", "#F57C00", "#FFFFFF", "#E0E0E0"];
-    
-    const LOCAL_ESP_IP = "http://192.168.4.4";
-    let isLocalHost = (location.hostname === "192.168.4.4");
+  <div id="view-sett">
+    <div id="set-title">⚙️ 10-CHANNEL LIGHT AUTO SETTINGS</div>
+    <div class="bkp-bar">
+      <div id="pendingSyncNote" style="display:none;font-size:11px;font-weight:800;color:#ffd54f;margin-bottom:6px;background:rgba(255,213,79,0.12);border:1px solid rgba(255,213,79,0.35);border-radius:8px;padding:5px 8px">⏳ નવા સમય Firebase માં સેવ છે — ESP32 ઓન થતા જ ઓટો-સેવ થઈ જશે</div>
+      <div class="bkp-stat">
+        <span id="bkpStatus">Cloud Backup: ⏳</span>
+        <span style="color:#ffd54f">L1 – L10 (12 Slots)</span>
+      </div>
+      <div class="bkp-btns">
+        <button class="bkp-btn bkp-restore" onclick="manualRestoreBackup()">☁️ RESTORE BACKUP</button>
+        <button class="bkp-btn bkp-save" onclick="saveAllSettings()">💾 SAVE + BACKUP</button>
+      </div>
+    </div>
+    <div class="set-tabs" id="settingsTabs"></div>
+    <div id="settingsContent"></div>
+    <button class="sync-btn" onclick="saveAllSettings()">💾 SAVE &amp; SYNC ALL 10 LIGHTS (+ CLOUD BACKUP)</button>
+  </div>
+</div>
 
-    let relayStates = [0,0,0,0,0,0,0,0,0,0]; 
-    let manualModes = ["false","false","false","false","false","false","false","false","false","false"];
-    let pendingLocks = [0,0,0,0,0,0,0,0,0,0]; 
-    let onlineTimer;
-    
-    let db = null;
-    let fbReady = false;
+<div id="toast"></div>
 
-    // 🟢 ફિક્સ: જો નેટ ધીમું હોય તો પણ Firebase લોડ થતાની સાથે જ 100% પહેલી વારમાં જ કનેક્ટ થઈ જશે 🟢
-    function tryConnectFirebase(attempts = 0) {
-      if (fbReady) return;
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp({
-              apiKey: "AIzaSyAoPnrydmBiFCG8FP52Sy_jsRBb1CyUfaM",
-              databaseURL: "https://sarvopari-liths-default-rtdb.firebaseio.com"
+<!-- Activity Logs Modal -->
+<div id="logsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      📋 એક્ટિવિટી લોગ (છેલ્લી ૨૦ ઘટનાઓ)
+      <button class="close-btn" onclick="closeLogsModal()">✖ CLOSE</button>
+    </div>
+    <div class="track-list" id="logsListContainer">
+      <div style="text-align:center;color:#9ef4ff;padding:18px;font-size:13px">⏳ લોડ થઈ રહ્યું છે...</div>
+    </div>
+  </div>
+</div>
+
+<!-- One-Time Name Registration Modal -->
+<div id="nameModal" class="modal">
+  <div class="modal-content" style="max-width:390px">
+    <div class="modal-header">🙏 જય સ્વામિનારાયણ</div>
+    <div class="dlg-body">
+      <p class="dlg-sub">પહેલી વાર એપ વાપરવા માટે કૃપા કરીને તમારું નામ લખો (આ ફક્ત એક જ વાર પૂછશે):</p>
+      <input id="userNameInput" class="dlg-inp" type="text" maxlength="30" placeholder="તમારું નામ લખો (દા.ત. SMARAN SWAMI)" autocomplete="name" onkeydown="if(event.key==='Enter')saveUserName()">
+      <button class="dlg-btn" onclick="saveUserName()">✅ સેવ કરો અને આગળ વધો</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin PIN Modal -->
+<div id="pinModal" class="modal">
+  <div class="modal-content" style="max-width:350px">
+    <div class="modal-header">
+      🔐 ADMIN LOGIN
+      <button class="close-btn" onclick="closePinModal()">✖</button>
+    </div>
+    <div class="dlg-body">
+      <p class="dlg-sub">લાઈવ યુઝર લિસ્ટ જોવા માટે Admin PIN દાખલ કરો:</p>
+      <input id="pinInput" class="dlg-inp" type="password" inputmode="numeric" maxlength="8" placeholder="PIN દાખલ કરો" onkeydown="if(event.key==='Enter')verifyAdminPin()">
+      <button class="dlg-btn" onclick="verifyAdminPin()">🔓 ખોલો</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Live Users Panel -->
+<div id="adminModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      👥 ADMIN · લાઈવ અને ઈન્સ્ટોલ યુઝર્સ
+      <button class="close-btn" onclick="closeAdminModal()">✖ CLOSE</button>
+    </div>
+    <div class="track-list">
+      <div class="adm-stats">
+        <div class="adm-stat"><div id="stOnline" class="adm-stat-n" style="color:#00f59b">0</div><div class="adm-stat-l">🟢 લાઈવ</div></div>
+        <div class="adm-stat"><div id="stApk" class="adm-stat-n" style="color:#38e8ff">0</div><div class="adm-stat-l">📱 APK</div></div>
+        <div class="adm-stat"><div id="stWeb" class="adm-stat-n" style="color:#ffd54f">0</div><div class="adm-stat-l">🌐 બ્રાઉઝર</div></div>
+      </div>
+      <div id="admLastActor" class="adm-last">🎛️ છેલ્લું બટન: કોઈ માહિતી નથી</div>
+      <div id="adminUsersList"><div style="text-align:center;color:rgba(210,225,255,0.6);padding:18px;font-size:13px">⏳ લોડ થઈ રહ્યું છે...</div></div>
+      <div class="adm-tools">
+        <div class="adm-row">
+          <input id="selfNameInput" type="text" maxlength="30" placeholder="તમારું નામ બદલો">
+          <button onclick="renameSelf()">નામ બદલો</button>
+        </div>
+        <div class="adm-row">
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="નવો Admin PIN (4+ અંક)">
+          <button onclick="changeAdminPin()">PIN બદલો</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FB_CONFIG = {
+  apiKey: "AIzaSyAoPnrydmBiFCG8FP52Sy_jsRBb1CyUfaM",
+  authDomain: "sarvopari-liths.firebaseapp.com",
+  databaseURL: "https://sarvopari-liths-default-rtdb.firebaseio.com",
+  projectId: "sarvopari-liths"
+};
+
+const LOCAL_IP = "192.168.4.4";
+const TOTAL_RELAYS = 10;
+const IS_APP = (location.hostname === 'localhost' || location.protocol === 'capacitor:' || location.protocol === 'file:');
+const BOOT_AT = Date.now();
+const DEFAULT_ADMIN_PIN = "9623";
+
+const NAMES = [
+  "1. Sinhasan Jalar 1", "2. Sabha Jalar 2", "3. Sabha Jalar 3", "4. Zumar 1",
+  "5. Zumar 2", "6. Zumar 3", "7. Ghumat", "8. Border",
+  "9. Audience Lamp 2", "10. Vakta Light"
+];
+const SLOT_NAMES = [
+  "S1: All Day 1", "S2: All Day 2", "S3: Mon-Sat 1", "S4: Mon-Sat 2",
+  "S5: Mon-Sat 3", "S6: Mon-Sat 4", "S7: Tue Only 1", "S8: Tue Only 2",
+  "S9: Sat Only 1", "S10: Sat Only 2", "S11: Sun Only 1", "S12: Sun Only 2"
+];
+const SLOT_COLORS = [
+  "#4CAF50", "#8BC34A", "#9C27B0", "#BA68C8",
+  "#E91E63", "#F06292", "#FFEB3B", "#FBC02D",
+  "#FF9800", "#F57C00", "#FFFFFF", "#E0E0E0"
+];
+
+const EL = {};
+const $ = id => EL[id] || (EL[id] = document.getElementById(id));
+
+function buildChakraImage() {
+  const img = $('raysImg');
+  if (!img) return;
+  const c = document.createElement('canvas');
+  const sz = 220;
+  c.width = sz; c.height = sz;
+  const ctx = c.getContext('2d');
+  const cx = sz / 2, cy = sz / 2, r = sz / 2 - 2;
+  const aura = ctx.createRadialGradient(cx, cy, r * 0.56, cx, cy, r * 0.92);
+  aura.addColorStop(0, 'rgba(255,224,115,0.58)');
+  aura.addColorStop(0.55, 'rgba(255,200,72,0.20)');
+  aura.addColorStop(1, 'rgba(255,190,50,0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2); ctx.fill();
+  const layers = [
+    { half: 0.175, c0: 'rgba(255,216,104,0.22)', c1: 'rgba(255,216,104,0.08)' },
+    { half: 0.105, c0: 'rgba(255,232,148,0.46)', c1: 'rgba(255,220,115,0.16)' },
+    { half: 0.048, c0: 'rgba(255,248,212,0.88)', c1: 'rgba(255,236,160,0.32)' }
+  ];
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    for (let j = 0; j < layers.length; j++) {
+      const L = layers[j];
+      const g = ctx.createRadialGradient(cx, cy, r * 0.54, cx, cy, r);
+      g.addColorStop(0, L.c0); g.addColorStop(0.45, L.c1); g.addColorStop(1, 'rgba(255,216,104,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a - L.half, a + L.half); ctx.closePath(); ctx.fill();
+    }
+  }
+  img.src = c.toDataURL('image/png');
+}
+
+/* 👤 DEVICE IDENTITY & ADMIN */
+function getDeviceId() {
+  let id = '';
+  try { id = localStorage.getItem('sarvopari_light_dev_id') || ''; } catch(e){}
+  if (!id) {
+    id = 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    try { localStorage.setItem('sarvopari_light_dev_id', id); } catch(e){}
+  }
+  return id;
+}
+function getInstalledAt() {
+  let ts = 0;
+  try { ts = parseInt(localStorage.getItem('sarvopari_light_inst_at') || '0', 10); } catch(e){}
+  if (!ts) { ts = Date.now(); try { localStorage.setItem('sarvopari_light_inst_at', String(ts)); } catch(e){} }
+  return ts;
+}
+function getDeviceHint() {
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) {
+    const m = ua.match(/Android\s[\d.]+;\s*([^;)]+)/i);
+    if (m && m[1] && m[1].trim() && m[1].trim() !== 'K') return m[1].trim().slice(0, 22);
+    return 'Android';
+  }
+  if (/iPhone/i.test(ua)) return 'iPhone';
+  if (/Windows/i.test(ua)) return 'Windows PC';
+  return 'Mobile';
+}
+
+const MY_DEV_ID = getDeviceId();
+const MY_INST_AT = getInstalledAt();
+const MY_PLATFORM = IS_APP ? 'APK' : 'Browser';
+const MY_DEVICE = getDeviceHint();
+
+let myUserName = '';
+try { myUserName = (localStorage.getItem('sarvopari_light_user_name') || '').trim(); } catch(e){}
+let isBlockedSelf = false, cloudAdminPin = DEFAULT_ADMIN_PIN;
+
+let db = null, cmdRef = null, statusRef = null, setRef = null;
+let bkpRef = null, pendingFlagRef = null, pendingSetRef = null;
+let usersRef = null, myUserRef = null, lastActorRef = null, pinRef = null, logsRef = null;
+let myBlockListenerAttached = false, adminUsersListener = null, adminActorListener = null, logsListener = null;
+
+let backupSettings = null, pendingSettings = null, hasPendingSync = false, lastSettingsData = null;
+try {
+  const lb = localStorage.getItem('sarvopari_light_bkp');
+  if (lb) backupSettings = JSON.parse(lb);
+} catch(e){}
+
+let fbAppInited = false, fbAuthed = false, fbListenersAttached = false;
+let fbConnected = false, fbVerified = false, localConnected = false, localPolling = false;
+let lastEspTime = '', lastEspSeq = null, lastEspBeat = 0, fbVerifyTimer = null;
+let curModeStr = '', lastAutoTimeSync = 0, localPollTimer = null;
+let lastClockTxt = '', lastNextTxt = '', lastTempTxt = '', lastWifiTxt = '', lastStatusTxt = '';
+let settBuilt = false, lastCmdTs = 0;
+
+let relayStates = Array(TOTAL_RELAYS).fill(0);
+let manualModes = Array(TOTAL_RELAYS).fill(false);
+let pendingLocks = Array(TOTAL_RELAYS).fill(0);
+
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function checkFirstTimeName() {
+  if (!myUserName) {
+    $('nameModal').style.display = 'flex';
+    setTimeout(() => { const inp = $('userNameInput'); if (inp) inp.focus(); }, 150);
+  }
+}
+
+function saveUserName() {
+  const inp = $('userNameInput');
+  const val = (inp ? inp.value : '').trim();
+  if (val.length < 2) { toast("⚠ કૃપા કરીને ઓછામાં ઓછા ૨ અક્ષરનું નામ લખો"); return; }
+  myUserName = val;
+  try { localStorage.setItem('sarvopari_light_user_name', myUserName); } catch(e){}
+  $('nameModal').style.display = 'none';
+  toast("🙏 સ્વાગત છે, " + myUserName);
+  syncPresence(true);
+}
+
+function syncPresence(isOnline) {
+  if (!fbAuthed || !myUserRef || !myUserName) return;
+  const svTs = firebase.database.ServerValue.TIMESTAMP;
+  if (isOnline && !document.hidden) {
+    myUserRef.onDisconnect().update({ online: false, lastSeen: svTs }).catch(() => {});
+    myUserRef.update({
+      name: myUserName, platform: MY_PLATFORM, device: MY_DEVICE,
+      online: true, lastSeen: svTs, installedAt: MY_INST_AT, ver: 'V7'
+    }).catch(() => {});
+  } else {
+    myUserRef.update({ online: false, lastSeen: svTs }).catch(() => {});
+  }
+}
+
+function logUserAction(actionLabel) {
+  if (!fbAuthed || !myUserRef || !myUserName) return;
+  const svTs = firebase.database.ServerValue.TIMESTAMP;
+  myUserRef.update({ lastAction: actionLabel, lastActionAt: svTs, lastSeen: svTs }).catch(() => {});
+  if (lastActorRef) {
+    lastActorRef.set({ name: myUserName, platform: MY_PLATFORM, action: actionLabel, at: svTs }).catch(() => {});
+  }
+}
+
+/* 🔐 TRIPLE TAPS: HEADER -> ADMIN, CLOCK -> LOGS */
+let hdrTaps = 0, hdrTapTimer = null;
+function handleHeaderTap() {
+  hdrTaps++; clearTimeout(hdrTapTimer);
+  if (hdrTaps >= 3) { hdrTaps = 0; openPinModal(); }
+  else hdrTapTimer = setTimeout(() => { hdrTaps = 0; }, 900);
+}
+
+let clkTaps = 0, clkTapTimer = null;
+function handleClockTap() {
+  clkTaps++; clearTimeout(clkTapTimer);
+  if (clkTaps >= 3) { clkTaps = 0; openLogsModal(); }
+  else clkTapTimer = setTimeout(() => { clkTaps = 0; }, 900);
+}
+
+function openPinModal() { const inp = $('pinInput'); if (inp) inp.value = ''; $('pinModal').style.display = 'flex'; setTimeout(() => { if (inp) inp.focus(); }, 100); }
+function closePinModal() { $('pinModal').style.display = 'none'; }
+function verifyAdminPin() {
+  const entered = ($('pinInput').value || '').trim();
+  if (entered === cloudAdminPin || (entered === DEFAULT_ADMIN_PIN && cloudAdminPin === DEFAULT_ADMIN_PIN)) {
+    closePinModal(); openAdminModal();
+  } else { toast("❌ ખોટો PIN! ફરી પ્રયત્ન કરો"); $('pinInput').value = ''; }
+}
+
+function fmtShortTime(ts) {
+  if (!ts) return '--';
+  const d = new Date(ts); if (isNaN(d.getTime())) return '--';
+  const now = new Date();
+  let h = d.getHours(), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  const m = String(d.getMinutes()).padStart(2, '0');
+  if (d.toDateString() === now.toDateString()) return `આજે ${h}:${m} ${ap}`;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${d.getDate()} ${months[d.getMonth()]}, ${h}:${m} ${ap}`;
+}
+
+function openAdminModal() {
+  $('adminModal').style.display = 'flex';
+  const sn = $('selfNameInput'); if (sn) sn.value = myUserName;
+  const np = $('newPinInput'); if (np) np.value = '';
+  if (!fbAuthed || !usersRef) {
+    $('adminUsersList').innerHTML = '<div style="text-align:center;color:#ff8a80;padding:16px;font-size:13px">❌ ઇન્ટરનેટ કનેક્શન નથી.</div>';
+    return;
+  }
+  if (adminActorListener && lastActorRef) lastActorRef.off("value", adminActorListener);
+  adminActorListener = snap => {
+    const a = snap.val(); const box = $('admLastActor'); if (!box) return;
+    box.innerHTML = (!a || !a.name) ? '🎛️ છેલ્લું બટન: હજી કોઈ માહિતી નથી'
+      : `🎛️ છેલ્લું બટન: <b>${escHtml(a.name)}</b> (${escHtml(a.platform||'')}) · <b>${escHtml(a.action||'')}</b> · ${fmtShortTime(a.at)}`;
+  };
+  lastActorRef.on("value", adminActorListener);
+
+  if (adminUsersListener) usersRef.off("value", adminUsersListener);
+  adminUsersListener = snap => {
+    const data = snap.val() || {};
+    const list = Object.keys(data).map(k => Object.assign({ id: k }, data[k]));
+    list.sort((a, b) => ((b.online?1:0) - (a.online?1:0)) || ((b.lastSeen||0) - (a.lastSeen||0)));
+    let onCnt = 0, apkCnt = 0, webCnt = 0, html = '';
+    list.forEach(u => {
+      const isOn = !!u.online, isBlk = !!u.blocked;
+      if (isOn) onCnt++; if (u.platform === 'APK') apkCnt++; else webCnt++;
+      const isMe = (u.id === MY_DEV_ID);
+      const cardCls = isBlk ? 'u-card u-blk' : (isOn ? 'u-card u-on' : 'u-card');
+      const pillCls = isBlk ? 'u-pill blk' : (isOn ? 'u-pill on' : 'u-pill off');
+      const pillTxt = isBlk ? 'BLOCKED' : (isOn ? '🟢 ONLINE' : 'OFFLINE');
+      const platIcon = (u.platform === 'APK') ? '📱 APK' : '🌐 Browser';
+      const lastAct = u.lastAction ? ` · છેલ્લું: <b>${escHtml(u.lastAction)}</b>` : '';
+      html += `<div class="${cardCls}"><div class="u-top"><div class="u-name">${escHtml(u.name||'અજાણ્યું')}${isMe?' (તમે)':''}</div><span class="${pillCls}">${pillTxt}</span></div><div class="u-meta">${platIcon} (${escHtml(u.device||'Mobile')}) · ${isOn?'હમણાં લાઈવ':'છેલ્લે: '+fmtShortTime(u.lastSeen)}${lastAct}</div>${!isMe?`<div class="u-acts"><button class="u-btn ${isBlk?'grn':'red'}" onclick="toggleBlockUser('${escHtml(u.id)}',${isBlk?'false':'true'})">${isBlk?'✅ Unblock':'🚫 Block'}</button><button class="u-btn" onclick="deleteUserEntry('${escHtml(u.id)}')">🗑 કાઢો</button></div>`:''}</div>`;
+    });
+    $('stOnline').textContent = String(onCnt); $('stApk').textContent = String(apkCnt); $('stWeb').textContent = String(webCnt);
+    $('adminUsersList').innerHTML = html || '<div style="text-align:center;color:#aaa;padding:16px">હજી કોઈ યુઝર નથી.</div>';
+  };
+  usersRef.on("value", adminUsersListener);
+}
+
+function closeAdminModal() {
+  $('adminModal').style.display = 'none';
+  if (adminUsersListener && usersRef) { usersRef.off("value", adminUsersListener); adminUsersListener = null; }
+  if (adminActorListener && lastActorRef) { lastActorRef.off("value", adminActorListener); adminActorListener = null; }
+}
+function toggleBlockUser(id, blk) { if (usersRef) usersRef.child(id).update({ blocked: !!blk }).then(() => toast(blk ? "🚫 યુઝર બ્લોક થયો" : "✅ યુઝર અનબ્લોક થયો")); }
+function deleteUserEntry(id) { if (usersRef) usersRef.child(id).remove().then(() => toast("🗑 યુઝર હટાવી દીધો")); }
+function renameSelf() {
+  const val = ($('selfNameInput').value || '').trim();
+  if (val.length < 2) { toast("⚠ સાચું નામ લખો"); return; }
+  myUserName = val; try { localStorage.setItem('sarvopari_light_user_name', myUserName); } catch(e){}
+  syncPresence(true); toast("✅ નામ અપડેટ થયું: " + myUserName);
+}
+function changeAdminPin() {
+  const np = ($('newPinInput').value || '').trim();
+  if (!/^\d{4,8}$/.test(np)) { toast("⚠ PIN માં ફક્ત 4 થી 8 અંક જ લખો"); return; }
+  if (!pinRef) { toast("❌ ઇન્ટરનેટ નથી"); return; }
+  pinRef.set(np).then(() => { cloudAdminPin = np; $('newPinInput').value = ''; toast("🔐 નવો Admin PIN સેવ થયો!"); });
+}
+
+/* 📋 ACTIVITY LOGS MODAL */
+function renderLogsList(raw) {
+  const box = $('logsListContainer'); if (!box) return;
+  let items = [];
+  if (raw && raw.items) items = Array.isArray(raw.items) ? raw.items : Object.values(raw.items);
+  else if (Array.isArray(raw)) items = raw;
+  items = items.filter(x => x && x.m);
+  if (!items.length) {
+    box.innerHTML = '<div style="text-align:center;color:rgba(210,225,255,0.65);padding:18px;font-size:13px">હજી કોઈ એક્ટિવિટી લોગ નથી.</div>';
+    return;
+  }
+  box.innerHTML = items.map(it => {
+    const src = String(it.s || 'SYS');
+    let rCls = '', bCls = '', bTxt = '👤 ' + escHtml(src);
+    if (src === 'AUTO') { rCls = 'l-auto'; bCls = 'b-auto'; bTxt = '🤖 AUTO'; }
+    else if (src === 'POWER') { rCls = 'l-pwr'; bCls = 'b-pwr'; bTxt = '⚡ POWER'; }
+    else if (src === 'SYNC') { rCls = 'l-sync'; bTxt = '💾 SYNC'; }
+    return `<div class="log-row ${rCls}"><div class="log-top"><span class="log-msg">${escHtml(it.m)}</span><span class="log-badge ${bCls}">${bTxt}</span></div><div class="log-time">🕒 ${escHtml(it.t || '--')}</div></div>`;
+  }).join('');
+}
+
+function openLogsModal() {
+  $('logsModal').style.display = 'flex';
+  const box = $('logsListContainer');
+  box.innerHTML = '<div style="text-align:center;color:#9ef4ff;padding:18px;font-size:13px">⏳ લોગ લોડ થઈ રહ્યા છે...</div>';
+  if (localConnected) {
+    fetch(`http://${LOCAL_IP}/logs`, {cache:'no-store', signal:AbortSignal.timeout(2000)})
+      .then(r => r.json()).then(d => renderLogsList(d))
+      .catch(() => { box.innerHTML = '<div style="text-align:center;color:#ff8a80;padding:18px;font-size:13px">❌ લોકલ લોગ લોડ ન થયા</div>'; });
+    return;
+  }
+  if (!fbAuthed || !logsRef) {
+    box.innerHTML = '<div style="text-align:center;color:#ff8a80;padding:18px;font-size:13px">❌ કનેક્શન નથી — લોગ જોવા માટે ઇન્ટરનેટ કે લોકલ Wi-Fi ચાલુ કરો.</div>';
+    return;
+  }
+  if (logsListener) logsRef.off("value", logsListener);
+  logsListener = snap => renderLogsList(snap.val());
+  logsRef.on("value", logsListener);
+}
+function closeLogsModal() {
+  $('logsModal').style.display = 'none';
+  if (logsListener && logsRef) { logsRef.off("value", logsListener); logsListener = null; }
+}
+
+/* ☁️ SETTINGS BACKUP + OFFLINE PENDING SYNC */
+function isSettingsBlank(d) {
+  if (!d || typeof d !== 'object') return true;
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    const arr = d["R" + i];
+    if (Array.isArray(arr)) {
+      for (let j = 0; j < arr.length; j++) {
+        const s = arr[j];
+        if (s && (s.en == 1 || s.sh > 0 || s.sm > 0 || s.eh > 0 || s.em > 0)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function updateBackupUI() {
+  const el = $('bkpStatus');
+  if (el) el.textContent = (!isSettingsBlank(backupSettings)) ? 'Cloud Backup: ✅ સેવ છે' : 'Cloud Backup: ⚪ ખાલી';
+  const pe = $('pendingSyncNote');
+  if (pe) pe.style.display = hasPendingSync ? 'block' : 'none';
+}
+
+function saveLocalAndCloudBackup(data, forceOverwrite) {
+  if (isSettingsBlank(data)) return;
+  if (!forceOverwrite && !isSettingsBlank(backupSettings)) return;
+  backupSettings = data;
+  try { localStorage.setItem('sarvopari_light_bkp', JSON.stringify(data)); } catch(e){}
+  if (fbAuthed && bkpRef) bkpRef.set(data).catch(()=>{});
+  updateBackupUI();
+}
+
+function manualRestoreBackup() {
+  if (isBlockedSelf) { toast("🚫 તમને એડમિન દ્વારા બ્લોક કરવામાં આવ્યા છે"); return; }
+  if (!backupSettings || isSettingsBlank(backupSettings)) {
+    toast("⚠ હજી કોઈ ક્લાઉડ બેકઅપ સેવ નથી"); return;
+  }
+  fillSettings(backupSettings);
+  lastSettingsData = backupSettings;
+  const isOnline = (localConnected || fbVerified);
+  if (isOnline) {
+    pushSettingsNow(backupSettings, "☁️ બેકઅપ ESP32 માં રિસ્ટોર થઈ ગયું!");
+  } else if (fbAuthed && pendingSetRef && pendingFlagRef) {
+    queueOfflineSettings(backupSettings, "☁️ બેકઅપ Firebase માં મુકાયું — ESP32 ઓન થતા જ સેવ થશે!");
+  } else {
+    toast("❌ ઇન્ટરનેટ કે લોકલ કનેક્શન નથી");
+  }
+  logUserAction("RESTORE LIGHT BACKUP");
+}
+
+function queueOfflineSettings(fullData, okMsg, onDone) {
+  if (!fbAuthed || !pendingSetRef || !pendingFlagRef) {
+    toast("❌ ઇન્ટરનેટ કનેક્શન નથી - સેવ ન થયું");
+    if (onDone) onDone();
+    return;
+  }
+  pendingSettings = fullData;
+  const jobs = [pendingSetRef.set(fullData), pendingFlagRef.set(Date.now())];
+  if (setRef) jobs.push(setRef.set(fullData));
+  Promise.all(jobs).then(() => {
+    hasPendingSync = true;
+    updateBackupUI();
+    toast(okMsg || "☁️ Firebase માં સેવ થયું! ESP32 ઓન થતા જ ઓટો-સેવ થશે");
+  }).catch(() => toast("❌ Firebase સેવ નિષ્ફળ"))
+    .finally(() => { if (onDone) onDone(); });
+}
+
+function pushSettingsNow(fullData, okMsg, onDone) {
+  if (localConnected) {
+    fetch(`http://${LOCAL_IP}/save_settings`, {
+      method: 'POST', headers: {'Content-Type':'text/plain'},
+      body: JSON.stringify(fullData), signal: AbortSignal.timeout(3500)
+    }).then(() => {
+      if (fbConnected && setRef) setRef.set(fullData).catch(()=>{});
+      if (fbAuthed && pendingSetRef) pendingSetRef.remove().catch(()=>{});
+      toast(okMsg || "💾 Local Save + Cloud Backup Done!");
+    }).catch(() => {
+      if (fbVerified && setRef) {
+        setRef.set(fullData).then(() => {
+          if (cmdRef) cmdRef.set({action: "sync_settings", id: 0, timestamp: nextTs()});
+          toast(okMsg || "💾 Cloud Save + Backup Done!");
+        }).catch(() => toast("❌ Save Failed"));
+      } else if (fbAuthed) {
+        queueOfflineSettings(fullData);
+      } else toast("❌ Save Failed");
+    }).finally(() => { if (onDone) onDone(); });
+  } else if (fbVerified && setRef) {
+    setRef.set(fullData).then(() => {
+      if (pendingSetRef) pendingSetRef.remove().catch(()=>{});
+      if (cmdRef) cmdRef.set({action: "sync_settings", id: 0, timestamp: nextTs()});
+      toast(okMsg || "💾 Saved + Cloud Backup Done!");
+    }).catch(() => toast("❌ Save Failed"))
+      .finally(() => { if (onDone) onDone(); });
+  } else {
+    queueOfflineSettings(fullData, okMsg, onDone);
+  }
+}
+
+/* ====== DUAL MODE ENGINE (ONLINE FIREBASE + OFFLINE ESP32 DIRECT) ====== */
+function nextTs() { const now = Date.now(); lastCmdTs = now > lastCmdTs ? now : lastCmdTs + 1; return lastCmdTs; }
+
+function isRecentEspTime(tStr) {
+  if (!tStr) return false;
+  const s = String(tStr).trim().toUpperCase();
+  const m = s.match(/(?:(SUN|MON|TUE|WED|THU|FRI|SAT)\s+)?(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?/);
+  if (!m) return false;
+  const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  const dayTok = m[1] || null;
+  let h = parseInt(m[2], 10);
+  const min = parseInt(m[3], 10), sec = parseInt(m[4], 10), ap = m[5] || null;
+  if (ap === 'PM' && h < 12) h += 12;
+  else if (ap === 'AM' && h === 12) h = 0;
+  if (h > 23 || min > 59 || sec > 59) return false;
+  const now = new Date();
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const espSec = h * 3600 + min * 60 + sec;
+  let diff = Math.abs(nowSec - espSec), wrapped = false;
+  if (diff > 43200) { diff = 86400 - diff; wrapped = true; }
+  if (diff > 18) return false;
+  if (dayTok) {
+    const espDay = days.indexOf(dayTok), nowDay = now.getDay();
+    if (!wrapped && espDay !== nowDay) return false;
+    if (wrapped) { const dd = (espDay - nowDay + 7) % 7; if (dd !== 1 && dd !== 6) return false; }
+  }
+  return true;
+}
+
+function clearOfflineUI(msg) {
+  const mBox = $('statusMsg');
+  if (mBox) { mBox.style.color = '#ff4d6d'; mBox.style.borderLeftColor = '#ff4d6d'; mBox.textContent = msg || 'MODULE OFFLINE (POWER OFF)'; lastStatusTxt = mBox.textContent; }
+  const ns = $('nextSch'); if (ns) ns.textContent = '--'; lastNextTxt = '';
+  const bt = $('boxTemp'); if (bt) { bt.textContent = '🌡️ --°C'; bt.style.color = '#d8e6ff'; } lastTempTxt = '';
+  const ws = $('wifiSig'); if (ws) { ws.textContent = '📶 --%'; ws.style.color = '#d8e6ff'; } lastWifiTxt = '';
+  const eb = $('espBadge'); if (eb) eb.style.display = 'none';
+}
+
+function syncModuleTime(mode) {
+  if (Date.now() - lastAutoTimeSync < 15000) return;
+  lastAutoTimeSync = Date.now();
+  const n = new Date();
+  if (mode === 'local') {
+    fetch(`http://${LOCAL_IP}/sync_time?y=${n.getFullYear()}&mo=${n.getMonth()+1}&d=${n.getDate()}&h=${n.getHours()}&mi=${n.getMinutes()}&s=${n.getSeconds()}`, {signal: AbortSignal.timeout(2000)}).catch(()=>{});
+  } else if (mode === 'online' && cmdRef && fbConnected && fbVerified && !isBlockedSelf) {
+    setTimeout(() => {
+      if (!cmdRef || !fbConnected || !fbVerified || isBlockedSelf) return;
+      cmdRef.set({
+        action: 'sync_time', y: n.getFullYear(), mo: n.getMonth()+1, d: n.getDate(),
+        h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds(), timestamp: nextTs()
+      }).catch(()=>{});
+    }, 600);
+  }
+}
+
+function setMode(mode) {
+  if (curModeStr === mode) return;
+  curModeStr = mode;
+  const lbl = $('modeLabel'), mip = $('modeIP'), badge = $('netBadge');
+  if (mode === 'online') {
+    lbl.className = 'mode-online'; lbl.textContent = '🟢 ONLINE (Firebase Cloud)';
+    badge.className = 'badge'; badge.textContent = 'ONLINE';
+    mip.textContent = 'Module Connected';
+    syncModuleTime('online');
+  } else if (mode === 'local') {
+    lbl.className = 'mode-local'; lbl.textContent = '🟡 LOCAL (ESP32 Direct)';
+    badge.className = 'badge local'; badge.textContent = 'LOCAL';
+    mip.textContent = LOCAL_IP;
+    syncModuleTime('local');
+  } else if (mode === 'checking') {
+    lbl.className = 'mode-local'; lbl.textContent = '⏳ CHECKING MODULE...';
+    badge.className = 'badge local'; badge.textContent = 'WAIT';
+    mip.textContent = 'Verifying Live Signal';
+  } else {
+    lbl.className = 'mode-off'; lbl.textContent = '🔴 MODULE OFFLINE';
+    badge.className = 'badge offline'; badge.textContent = 'OFFLINE';
+    mip.textContent = 'Power Off / No WiFi';
+    clearOfflineUI('MODULE OFFLINE (POWER OFF)');
+  }
+}
+
+function attachFBListeners() {
+  if (fbListenersAttached || !db) return;
+  fbListenersAttached = true;
+
+  usersRef = db.ref("/users");
+  myUserRef = usersRef.child(MY_DEV_ID);
+  lastActorRef = db.ref("/last_actor");
+  pinRef = db.ref("/admin_pin");
+  bkpRef = db.ref("/settings_backup");
+  pendingFlagRef = db.ref("/pending_flag");
+  pendingSetRef = db.ref("/pending_settings");
+  logsRef = db.ref("/logs");
+
+  pendingFlagRef.on("value", snap => {
+    const was = hasPendingSync;
+    hasPendingSync = (Number(snap.val() || 0) > 0);
+    updateBackupUI();
+    if (was && !hasPendingSync) toast("✅ પેન્ડિંગ સેટિંગ્સ ESP32 માં ઓટો-સેવ થઈ ગયા!");
+  });
+  pendingSetRef.on("value", snap => {
+    const v = snap.val();
+    pendingSettings = (v && !isSettingsBlank(v)) ? v : null;
+    if (pendingSettings && !localConnected && !fbVerified) {
+      lastSettingsData = pendingSettings;
+      if (settBuilt) fillSettings(pendingSettings);
+    }
+  });
+  bkpRef.on("value", snap => {
+    const v = snap.val();
+    if (v && !isSettingsBlank(v)) {
+      backupSettings = v;
+      try { localStorage.setItem('sarvopari_light_bkp', JSON.stringify(v)); } catch(e){}
+      updateBackupUI();
+    }
+  });
+  pinRef.on("value", snap => {
+    const v = snap.val();
+    if (v !== null && v !== undefined && String(v).trim().length >= 4) cloudAdminPin = String(v).trim();
+  });
+  if (!myBlockListenerAttached) {
+    myBlockListenerAttached = true;
+    myUserRef.child("blocked").on("value", snap => {
+      isBlockedSelf = (snap.val() === true);
+      const b = $('blkBanner'); if (b) b.style.display = isBlockedSelf ? 'block' : 'none';
+    });
+  }
+  syncPresence(true);
+
+  db.ref(".info/connected").on("value", snap => {
+    fbConnected = (snap.val() === true);
+    if (fbConnected) syncPresence(true);
+    else if (Date.now() - BOOT_AT > 3000) {
+      fbVerified = false; clearTimeout(fbVerifyTimer);
+      if (!localConnected) setMode('offline');
+    }
+  });
+
+  statusRef.on("value", snap => {
+    if (!snap.exists()) { fbVerified = false; if (!localConnected) setMode('offline'); return; }
+    const d = snap.val();
+    const tStr = (d && d.time !== undefined) ? String(d.time) : '';
+    const seqVal = (d && d.seq !== undefined) ? d.seq : null;
+
+    if (lastEspTime === '') {
+      lastEspTime = tStr; lastEspSeq = seqVal;
+      if (isRecentEspTime(tStr)) {
+        lastEspBeat = Date.now(); fbConnected = true; fbVerified = true;
+        clearTimeout(fbVerifyTimer);
+        if (!localConnected) setMode('online');
+        updateUI(d);
+        return;
+      }
+      if (!localConnected) {
+        setMode('checking');
+        const m = $('statusMsg'); if (m) { m.style.color = '#ffb74d'; m.style.borderLeftColor = '#ffb74d'; m.textContent = '⏳ CHECKING MODULE...'; }
+      }
+      clearTimeout(fbVerifyTimer);
+      fbVerifyTimer = setTimeout(() => { if (!fbVerified && !localConnected) setMode('offline'); }, 5000);
+      return;
+    }
+
+    if (tStr !== lastEspTime || (seqVal !== null && seqVal !== lastEspSeq)) {
+      lastEspTime = tStr; lastEspSeq = seqVal; lastEspBeat = Date.now();
+      fbConnected = true; fbVerified = true; clearTimeout(fbVerifyTimer);
+      if (!localConnected) setMode('online');
+      updateUI(d);
+    } else if (fbVerified && !localConnected) {
+      updateUI(d);
+    }
+  });
+
+  setRef.on("value", snap => {
+    if (!snap.exists()) return;
+    const d = snap.val();
+    if (!isSettingsBlank(d)) {
+      saveLocalAndCloudBackup(d, false);
+      lastSettingsData = d;
+      if (settBuilt) fillSettings(d);
+    }
+  });
+}
+
+function initFB() {
+  if (typeof firebase === 'undefined') return;
+  try {
+    if (!fbAppInited) {
+      firebase.initializeApp(FB_CONFIG);
+      db = firebase.database();
+      cmdRef = db.ref("/command");
+      statusRef = db.ref("/status");
+      setRef = db.ref("/settings");
+      fbAppInited = true;
+      if (typeof firebase.auth === 'function') {
+        firebase.auth().onAuthStateChanged(user => {
+          if (user) { fbAuthed = true; attachFBListeners(); }
+          else {
+            firebase.auth().signInAnonymously().catch(() => {
+              fbAuthed = true; attachFBListeners();
             });
           }
-          db = firebase.database();
-          fbReady = true;
-
-          loadFirebaseSettings();
-
-          db.ref(".info/connected").on("value", function(snap) {
-            let appBadge = document.getElementById("appNetBadge");
-            if (snap.val() === true) { appBadge.className = "badge"; appBadge.innerText = "APP ONLINE"; } 
-            else { appBadge.className = "badge offline"; appBadge.innerText = "APP OFFLINE"; }
-          });
-
-          db.ref('/status').on('value', snap => {
-            let d = snap.val(); if(!d) return;
-            updateData(d);
-            clearTimeout(onlineTimer);
-            onlineTimer = setTimeout(() => { 
-              document.getElementById("espNetBadge").className = "badge local"; 
-              document.getElementById("espNetBadge").innerText = "LOCAL"; 
-            }, 6000);
-          });
-        } catch(e) { console.log("FB Init Error:", e); }
-      } else if (attempts < 40) {
-        setTimeout(() => tryConnectFirebase(attempts + 1), 150);
-      } else {
-        let appBadge = document.getElementById("appNetBadge");
-        appBadge.className = "badge offline"; appBadge.innerText = "APP OFFLINE";
-      }
-    }
-    
-    function initApp() {
-      buildUI(); 
-      updateClock(); 
-      tryConnectFirebase();
-
-      if (isLocalHost) {
-        loadLocalSettings();
-        syncTimeToDevice();
-        setInterval(() => {
-          fetch('/status').then(r=>r.json()).then(d=>{ updateData(d); }).catch(()=>{});
-        }, 1000);
-      }
-    }
-
-    function switchTab(tab) {
-      document.getElementById('dashboard').style.display = tab==='dash'?'block':'none';
-      document.getElementById('settings').style.display = tab==='set'?'block':'none';
-      document.getElementById('navDash').classList.toggle('act', tab==='dash');
-      document.getElementById('navSet').classList.toggle('act', tab==='set');
-    }
-
-    // 🟢 બટન ટચ કરતા જ 0.0 સેકન્ડમાં કલર બદલાશે અને કમાન્ડ ફાયર થશે 🟢
-    function cmd(act, id) {
-      if (navigator.vibrate) navigator.vibrate(12);
-      pendingLocks[id] = Date.now();
-      
-      if(act === "toggle") { relayStates[id] = relayStates[id] == 1 ? 0 : 1; manualModes[id] = "true"; } 
-      else if (act === "auto") { manualModes[id] = "false"; }
-      
-      updateBtnUI(id); // 0.0s Instant UI Update
-      
-      if (fbReady && db) {
-        try { db.ref("/command").set({action: act, id: id, timestamp: Date.now()}); } catch(e){}
-      }
-      if (isLocalHost) {
-        fetch(act === 'toggle' ? `/toggle?id=${id}` : `/auto?id=${id}`).catch(()=>{});
-      }
-    }
-
-    // 🟢 માસ્ટર બટન (ALL ON / ALL OFF / ALL AUTO) 🟢
-    function masterCmd(act) {
-      if (navigator.vibrate) navigator.vibrate(25);
-      let now = Date.now();
-      for(let i=0; i<10; i++) {
-        pendingLocks[i] = now;
-        if (act === 'all_on') { relayStates[i] = 1; manualModes[i] = "true"; }
-        else if (act === 'all_off') { relayStates[i] = 0; manualModes[i] = "true"; }
-        else if (act === 'all_auto') { manualModes[i] = "false"; }
-        updateBtnUI(i);
-      }
-      if (fbReady && db) {
-        try { db.ref("/command").set({action: act, id: 0, timestamp: now}); } catch(e){}
-      }
-      if (isLocalHost) {
-        fetch(`/master?act=${act}`).catch(()=>{});
-      }
-      showToast(act.replace('_', ' ').toUpperCase() + " SENT!");
-    }
-
-    function syncTimeToDevice() {
-      let d = new Date();
-      if (isLocalHost) {
-        fetch(`/sync_time?y=${d.getFullYear()}&mo=${d.getMonth()+1}&d=${d.getDate()}&h=${d.getHours()}&mi=${d.getMinutes()}&s=${d.getSeconds()}`).catch(()=>{});
-      }
-    }
-
-    function oT(id) {
-      document.querySelectorAll('.tc').forEach(e => e.classList.remove('act'));
-      document.querySelectorAll('.tb').forEach(e => e.classList.remove('act'));
-      document.getElementById('tc'+id).classList.add('act');
-      document.getElementById('tb'+id).classList.add('act');
-    }
-
-    function buildUI() {
-      let dHtml = "";
-      for(let i=0; i<10; i++) {
-        dHtml += `<div id='card${i}' class='card' style='padding:10px; margin-bottom:0;'>
-                    <div class='card-hdr'><span id='dot${i}' class='led-dot'></span><h4>${names[i]}</h4></div>
-                    <div class='btn-row'>
-                      <button id='btnR${i}' class='btn off' onclick='cmd("toggle", ${i})'>OFF</button>
-                      <button id='btnA${i}' class='btn-a is-auto' onclick='cmd("auto", ${i})'>AUTO</button>
-                    </div>
-                  </div>`;
-      }
-      document.getElementById('buttonsGrid').innerHTML = dHtml;
-
-      let tHtml = "";
-      for(let i=0; i<10; i++) { tHtml += `<button id='tb${i}' class='tb ${i==0?"act":""}' onclick='oT(${i})'>L${i+1}</button>`; }
-      document.getElementById('settingsTabs').innerHTML = tHtml;
-
-      let cHtml = "";
-      for(let i=0; i<10; i++) {
-        cHtml += `<div id='tc${i}' class='tc ${i==0?"act":""}' style='padding-bottom:15px;'><h3 style='color:#f9d976;text-align:center;margin-top:0;font-size:14px;text-transform:uppercase;'>${names[i]}</h3>`;
-        for(let j=0; j<12; j++) {
-          let p = `r${i}s${j}`;
-          cHtml += `<div class='cd' style='border-left-color:${slotColors[j]}'>
-                      <div class='hd' style='color:${slotColors[j]}'><span>${slotNames[j]}</span><label class='sw'><input type='checkbox' id='${p}_en'><span></span></label></div>
-                      <div class='rw'><span>ON</span><div class='time-box'><input type='number' id='${p}_sh' min='1' max='12' value='12' style='width:36px'> : <input type='number' id='${p}_sm' min='0' max='59' value='00' style='width:36px'> <select id='${p}_sap'><option value='0'>AM</option><option value='1'>PM</option></select></div></div>
-                      <div class='rw'><span>OFF</span><div class='time-box'><input type='number' id='${p}_eh' min='1' max='12' value='12' style='width:36px'> : <input type='number' id='${p}_em' min='0' max='59' value='00' style='width:36px'> <select id='${p}_eap'><option value='0'>AM</option><option value='1'>PM</option></select></div></div>
-                    </div>`;
-        }
-        cHtml += `<button class='btn-save' onclick='saveAllSettings()'>SAVE L${i+1} SETTINGS</button></div>`;
-      }
-      document.getElementById('settingsContent').innerHTML = cHtml;
-    }
-
-    function fillSettings(data) {
-      if(!data) return;
-      for(let i=0; i<10; i++) {
-        let rData = data["R"+i];
-        if(rData) {
-          for(let j=0; j<12; j++) {
-            let slot = rData[j];
-            if(slot) {
-              let p = `r${i}s${j}`;
-              let enEl = document.getElementById(`${p}_en`);
-              if(enEl) {
-                enEl.checked = (slot.en == 1);
-                document.getElementById(`${p}_sh`).value = (slot.sh == 0 || slot.sh == 12) ? 12 : (slot.sh > 12 ? slot.sh - 12 : slot.sh);
-                document.getElementById(`${p}_sap`).value = (slot.sh >= 12) ? 1 : 0;
-                document.getElementById(`${p}_sm`).value = slot.sm < 10 ? '0'+slot.sm : slot.sm;
-                document.getElementById(`${p}_eh`).value = (slot.eh == 0 || slot.eh == 12) ? 12 : (slot.eh > 12 ? slot.eh - 12 : slot.eh);
-                document.getElementById(`${p}_eap`).value = (slot.eh >= 12) ? 1 : 0;
-                document.getElementById(`${p}_em`).value = slot.em < 10 ? '0'+slot.em : slot.em;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    function loadLocalSettings() {
-      fetch('/settings_json').then(r=>r.json()).then(d => { fillSettings(d); }).catch(()=>{});
-    }
-
-    function loadFirebaseSettings() {
-      db.ref('/settings').on('value', snap => { fillSettings(snap.val()); });
-    }
-
-    function saveAllSettings() {
-      if (navigator.vibrate) navigator.vibrate(20);
-      let fullData = {};
-      for(let i=0; i<10; i++) {
-        let rArray = [];
-        for(let j=0; j<12; j++) {
-          let p = `r${i}s${j}`;
-          let en = document.getElementById(`${p}_en`).checked ? 1 : 0;
-          let sh_in = parseInt(document.getElementById(`${p}_sh`).value); let sap = parseInt(document.getElementById(`${p}_sap`).value);
-          let sh = (sap === 1) ? (sh_in === 12 ? 12 : sh_in + 12) : (sh_in === 12 ? 0 : sh_in);
-          let eh_in = parseInt(document.getElementById(`${p}_eh`).value); let eap = parseInt(document.getElementById(`${p}_eap`).value);
-          let eh = (eap === 1) ? (eh_in === 12 ? 12 : eh_in + 12) : (eh_in === 12 ? 0 : eh_in);
-          rArray.push({en: en, sh: sh, sm: parseInt(document.getElementById(`${p}_sm`).value)||0, eh: eh, em: parseInt(document.getElementById(`${p}_em`).value)||0});
-        }
-        fullData["R"+i] = rArray;
-      }
-      
-            if (isLocalHost) {
-        fetch('/save_settings', { method: 'POST', body: JSON.stringify(fullData) }).catch(()=>{});
-      }
-      
-      if (fbReady && db) {
-        db.ref('/settings').set(fullData).then(() => {
-          try{ db.ref("/command").set({action: "sync_settings", id: 0, timestamp: Date.now()}); }catch(e){}
         });
+      } else { fbAuthed = true; attachFBListeners(); }
+    } else if (!fbAuthed) {
+      if (typeof firebase.auth === 'function') {
+        firebase.auth().signInAnonymously().catch(() => { fbAuthed = true; attachFBListeners(); });
+      } else { fbAuthed = true; attachFBListeners(); }
+    }
+  } catch(e) { fbConnected = false; fbVerified = false; }
+}
+
+function loadScriptsParallel(base, files, onDone, onFail) {
+  let failed = false, loaded = 0;
+  files.forEach(file => {
+    const s = document.createElement('script');
+    s.src = base + file; s.async = false;
+    s.onload = () => { loaded++; if (loaded === files.length && !failed) onDone(); };
+    s.onerror = () => { if (!failed) { failed = true; if (onFail) onFail(); } };
+    document.head.appendChild(s);
+  });
+}
+
+function bootFirebase() {
+  const files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-database-compat.js"];
+  const cdn = "https://www.gstatic.com/firebasejs/9.23.0/";
+  if (IS_APP) loadScriptsParallel("./", files, initFB, () => loadScriptsParallel(cdn, files, initFB));
+  else loadScriptsParallel(cdn, files, initFB);
+}
+
+async function pollLocalOnce() {
+  if (localPolling || document.hidden) return;
+  if (fbVerified && !localConnected && (Date.now() - lastEspBeat < 12000)) return;
+  localPolling = true;
+  try {
+    const res = await fetch(`http://${LOCAL_IP}/status`, {cache:'no-store', signal: AbortSignal.timeout(950)});
+    if (!res.ok) throw new Error('bad');
+    const d = await res.json();
+    const wasLocal = localConnected;
+    localConnected = true;
+    clearTimeout(fbVerifyTimer);
+    setMode('local');
+    updateUI(d);
+    if (!wasLocal) loadLocalSettings();
+  } catch(e) {
+    localConnected = false;
+    if (fbVerified && (Date.now() - lastEspBeat < 12000)) setMode('online');
+    else if (curModeStr !== 'checking' && Date.now() - BOOT_AT > 3500) setMode('offline');
+  } finally {
+    localPolling = false;
+  }
+}
+
+function startLocalPoll() {
+  if (localPollTimer) return;
+  pollLocalOnce();
+  localPollTimer = setInterval(pollLocalOnce, 1000);
+  setInterval(() => { if (!fbAuthed && !document.hidden) initFB(); }, 4000);
+}
+
+/* 🎛️ UI BUILD & UPDATE (EXACT ORIGINAL BUTTONS) */
+function buildDashboardGrid() {
+  let dHtml = "";
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    dHtml += `<div id="card${i}" class="l-card">
+      <div class="card-hdr"><span id="dot${i}" class="led-dot"></span><h4>${NAMES[i]}</h4></div>
+      <div class="btn-row">
+        <button id="btnR${i}" class="btn off" onclick="cmd('toggle',${i})">OFF (Auto)</button>
+        <button id="btnA${i}" class="btn-a is-auto" onclick="cmd('auto',${i})">AUTO (ON)</button>
+      </div>
+    </div>`;
+  }
+  $('buttonsGrid').innerHTML = dHtml;
+}
+
+const MIN_OPTS = Array.from({length:60},(_,i)=>`<option value='${i<10?'0'+i:i}'>${i<10?'0'+i:i}</option>`).join('');
+const HR_OPTS = "<option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>";
+function timeSel(p, suf) {
+  return `<select class="tm-sel" id="${p}_${suf}h">${HR_OPTS}</select> : <select class="tm-sel" id="${p}_${suf}m">${MIN_OPTS}</select> <select class="tm-sel" id="${p}_${suf}ap"><option value="0">AM</option><option value="1">PM</option></select>`;
+}
+
+function buildSettingsUI() {
+  if (settBuilt) return;
+  settBuilt = true;
+  let tHtml = "", cHtml = "";
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    tHtml += `<button id="tb${i}" class="set-tb ${i===0?'act':''}" onclick="oT(${i})">L${i+1}</button>`;
+    cHtml += `<div id="tc${i}" class="tc ${i===0?'act':''}"><h3 style="color:#ffd54f;text-align:center;margin:2px 0 10px;font-size:14px;text-transform:uppercase">${NAMES[i]}</h3>`;
+    for (let j = 0; j < 12; j++) {
+      const p = `r${i}s${j}`;
+      cHtml += `<div class="cd" style="border-left-color:${SLOT_COLORS[j]}">
+        <div class="hd" style="color:${SLOT_COLORS[j]}"><span>${SLOT_NAMES[j]}</span><label class="sw"><input type="checkbox" id="${p}_en"><span></span></label></div>
+        <div class="rw"><span>ON</span><div>${timeSel(p,'s')}</div></div>
+        <div class="rw"><span>OFF</span><div>${timeSel(p,'e')}</div></div>
+      </div>`;
+    }
+    cHtml += `</div>`;
+  }
+  $('settingsTabs').innerHTML = tHtml;
+  $('settingsContent').innerHTML = cHtml;
+  updateBackupUI();
+  const src = (!localConnected && !fbVerified) ? (pendingSettings || backupSettings || lastSettingsData) : (lastSettingsData || backupSettings);
+  if (src) fillSettings(src);
+}
+
+function oT(id) {
+  document.querySelectorAll('.tc').forEach(e => e.classList.remove('act'));
+  document.querySelectorAll('.set-tb').forEach(e => e.classList.remove('act'));
+  const tc = document.getElementById('tc' + id), tb = document.getElementById('tb' + id);
+  if (tc) tc.classList.add('act'); if (tb) tb.classList.add('act');
+}
+
+function fillSettings(data) {
+  if (!data || !settBuilt) return;
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    const rData = data["R" + i];
+    if (!rData) continue;
+    for (let j = 0; j < 12; j++) {
+      const slot = rData[j]; if (!slot) continue;
+      const p = `r${i}s${j}`;
+      const enEl = document.getElementById(`${p}_en`);
+      if (enEl) {
+        enEl.checked = (slot.en == 1);
+        document.getElementById(`${p}_sh`).value = (slot.sh == 0 || slot.sh == 12) ? 12 : (slot.sh > 12 ? slot.sh - 12 : slot.sh);
+        document.getElementById(`${p}_sap`).value = (slot.sh >= 12) ? 1 : 0;
+        document.getElementById(`${p}_sm`).value = slot.sm < 10 ? '0' + slot.sm : String(slot.sm);
+        document.getElementById(`${p}_eh`).value = (slot.eh == 0 || slot.eh == 12) ? 12 : (slot.eh > 12 ? slot.eh - 12 : slot.eh);
+        document.getElementById(`${p}_eap`).value = (slot.eh >= 12) ? 1 : 0;
+        document.getElementById(`${p}_em`).value = slot.em < 10 ? '0' + slot.em : String(slot.em);
       }
-      showToast("Settings Saved & Synced!"); 
     }
+  }
+}
 
-    function showToast(msg) { let t = document.getElementById('toast'); t.innerText = msg; t.className = 'show'; setTimeout(() => { t.className = ''; }, 2500); }
+function loadLocalSettings() {
+  fetch(`http://${LOCAL_IP}/settings_json`, {cache:'no-store', signal: AbortSignal.timeout(2200)})
+    .then(r => r.json()).then(d => {
+      if (!isSettingsBlank(d)) { saveLocalAndCloudBackup(d, false); lastSettingsData = d; if (settBuilt) fillSettings(d); }
+    }).catch(() => {});
+}
 
-    function updateBtnUI(i) {
-      let b = document.getElementById(`btnR${i}`);
-      let a = document.getElementById(`btnA${i}`);
-      let c = document.getElementById(`card${i}`);
-      let dot = document.getElementById(`dot${i}`);
-      if(b && a) {
-        let isO = (relayStates[i] == 1); 
-        let isM = (String(manualModes[i]) === "true"); 
-        
-        b.innerHTML = isO ? (isM ? "ON" : "ON (Auto)") : (isM ? "OFF" : "OFF (Auto)");
-        b.className = 'btn ' + (isO ? 'on' : 'off');
-        a.innerHTML = isM ? "AUTO" : "AUTO (ON)"; 
-        a.className = 'btn-a ' + (isM ? 'is-manual' : 'is-auto');
-        if (c) c.classList.toggle('active-card', isO);
-        if (dot) dot.classList.toggle('on', isO);
-      }
-      let onCnt = relayStates.reduce((acc, v) => acc + (v == 1 ? 1 : 0), 0);
-      document.getElementById('statusMsg').innerText = `⚡ ${onCnt} / 10 LIGHTS ON • SYSTEM ACTIVE`;
+function saveAllSettings() {
+  if (isBlockedSelf) { toast("🚫 તમને એડમિન દ્વારા બ્લોક કરવામાં આવ્યા છે"); return; }
+  const isOnline = (localConnected || fbVerified);
+  if (!isOnline && (!fbAuthed || !setRef)) { toast("❌ ઇન્ટરનેટ કે લોકલ કનેક્શન નથી - સેવ ન થયું"); return; }
+  if (navigator.vibrate) navigator.vibrate(20);
+  const btn = document.querySelector('.sync-btn');
+  if (btn) { btn.textContent = "⏳ SAVING..."; btn.disabled = true; }
+  const done = () => { if (btn) { btn.textContent = "💾 SAVE & SYNC ALL 10 LIGHTS (+ CLOUD BACKUP)"; btn.disabled = false; } };
+
+  let fullData = {};
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    let rArray = [];
+    for (let j = 0; j < 12; j++) {
+      const p = `r${i}s${j}`;
+      const en = document.getElementById(`${p}_en`).checked ? 1 : 0;
+      const sh_in = parseInt(document.getElementById(`${p}_sh`).value, 10), sap = parseInt(document.getElementById(`${p}_sap`).value, 10);
+      const sh = (sap === 1) ? (sh_in === 12 ? 12 : sh_in + 12) : (sh_in === 12 ? 0 : sh_in);
+      const eh_in = parseInt(document.getElementById(`${p}_eh`).value, 10), eap = parseInt(document.getElementById(`${p}_eap`).value, 10);
+      const eh = (eap === 1) ? (eh_in === 12 ? 12 : eh_in + 12) : (eh_in === 12 ? 0 : eh_in);
+      rArray.push({ en, sh, sm: parseInt(document.getElementById(`${p}_sm`).value, 10) || 0, eh, em: parseInt(document.getElementById(`${p}_em`).value, 10) || 0 });
     }
+    fullData["R" + i] = rArray;
+  }
 
-    function updateClock() {
-      const now = new Date();
-      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      let h12 = now.getHours() % 12 || 12; let ampm = now.getHours() >= 12 ? "PM" : "AM";
-      let m = now.getMinutes().toString().padStart(2, '0'); let s = now.getSeconds().toString().padStart(2, '0');
-      document.getElementById('clock').innerHTML = `${days[now.getDay()]} ${h12}:${m}:${s} ${ampm}`;
+  lastSettingsData = fullData;
+  saveLocalAndCloudBackup(fullData, true);
+  logUserAction(isOnline ? "LIGHT SETTINGS SAVED" : "OFFLINE SAVED: LIGHT SETTINGS");
+  pushSettingsNow(fullData, isOnline ? "💾 Saved + Cloud Backup Done!" : "☁️ Firebase માં સેવ થયું! ESP32 ઓન થતા જ ઓટો-સેવ થશે", done);
+}
+
+function updateBtnUI(i) {
+  const b = document.getElementById(`btnR${i}`), a = document.getElementById(`btnA${i}`);
+  const c = document.getElementById(`card${i}`), dot = document.getElementById(`dot${i}`);
+  if (b && a) {
+    const isO = (relayStates[i] == 1), isM = (String(manualModes[i]) === "true");
+    b.textContent = isO ? (isM ? "ON" : "ON (Auto)") : (isM ? "OFF" : "OFF (Auto)");
+    b.className = 'btn ' + (isO ? 'on' : 'off');
+    a.textContent = isM ? "AUTO" : "AUTO (ON)";
+    a.className = 'btn-a ' + (isM ? 'is-manual' : 'is-auto');
+    if (c) c.classList.toggle('active-card', isO);
+    if (dot) dot.classList.toggle('on', isO);
+  }
+}
+
+function updateLightSummary() {
+  if (!localConnected && !fbVerified) return;
+  const onCnt = relayStates.reduce((acc, v) => acc + (v == 1 ? 1 : 0), 0);
+  const txt = `⚡ ${onCnt} / 10 LIGHTS ON • SYSTEM ACTIVE`;
+  if (lastStatusTxt !== txt) {
+    lastStatusTxt = txt;
+    const m = $('statusMsg');
+    if (m) { m.style.color = '#00f59b'; m.style.borderLeftColor = '#00f59b'; m.textContent = txt; }
+  }
+}
+
+function updateUI(d) {
+  const nowTime = Date.now();
+  if (d.time && (localConnected || fbVerified)) {
+    const clk = String(d.time);
+    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+  }
+  if (d.nextSch !== undefined) {
+    const nt = String(d.nextSch);
+    if (lastNextTxt !== nt) { lastNextTxt = nt; const ns = $('nextSch'); if (ns) ns.textContent = nt; }
+  }
+  if (d.temp !== undefined) {
+    const tv = Number(d.temp);
+    const tt = '🌡️ ' + (tv > 0.5 ? tv.toFixed(1) : '--') + '°C';
+    if (lastTempTxt !== tt) {
+      lastTempTxt = tt;
+      const bt = $('boxTemp');
+      if (bt) { bt.textContent = tt; bt.style.color = tv >= 55 ? '#ff5c72' : (tv >= 45 ? '#ffb74d' : '#8affcf'); }
     }
-    setInterval(updateClock, 1000);
-
-    function updateData(d) {
-      let nowTime = Date.now();
-      for(let i=0; i<10; i++) {
-        if (nowTime - pendingLocks[i] > 2000) {
-          if(d.s !== undefined && d.s[i] !== undefined) relayStates[i] = d.s[i]; 
-          if(d.m !== undefined && d.m[i] !== undefined) manualModes[i] = d.m[i];
-        }
-        updateBtnUI(i);
-      }
-      let espBadge = document.getElementById("espNetBadge");
-      if(d.online === true) { espBadge.className = "badge"; espBadge.innerText = "ESP CLOUD"; } 
-      else { espBadge.className = "badge local"; espBadge.innerText = "ESP LOCAL"; }
+  }
+  if (d.wifiPct !== undefined) {
+    const wv = parseInt(d.wifiPct, 10);
+    const wt = '📶 ' + (isNaN(wv) ? '--' : wv) + '%';
+    if (lastWifiTxt !== wt) {
+      lastWifiTxt = wt;
+      const ws = $('wifiSig');
+      if (ws) { ws.textContent = wt; ws.style.color = wv >= 60 ? '#8affcf' : (wv >= 30 ? '#ffb74d' : '#ff5c72'); }
     }
+  }
+  const eb = $('espBadge');
+  if (eb && localConnected) {
+    eb.style.display = 'inline-block';
+    eb.className = d.online === true ? 'badge' : 'badge local';
+    eb.textContent = d.online === true ? 'ESP CLOUD' : 'ESP LOCAL';
+  } else if (eb) {
+    eb.style.display = 'none';
+  }
 
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    if (nowTime - pendingLocks[i] > 1800) {
+      if (d.s && d.s[i] !== undefined) relayStates[i] = d.s[i];
+      if (d.m && d.m[i] !== undefined) manualModes[i] = d.m[i];
+    }
+    updateBtnUI(i);
+  }
+  updateLightSummary();
+}
+
+function cmd(act, id) {
+  if (isBlockedSelf) { toast("🚫 તમને એડમિન દ્વારા બ્લોક કરવામાં આવ્યા છે"); return; }
+  if (!localConnected && !fbVerified) {
+    toast((curModeStr === '' || curModeStr === 'checking') ? "⏳ કનેક્ટ થઈ રહ્યું છે... ૧ સેકન્ડ રાહ જુઓ" : "❌ મોડ્યુલ બંધ (OFFLINE) છે");
+    return;
+  }
+  if (navigator.vibrate) navigator.vibrate(12);
+  pendingLocks[id] = Date.now();
+  if (act === 'toggle') { relayStates[id] = relayStates[id] == 1 ? 0 : 1; manualModes[id] = true; }
+  else if (act === 'auto') { manualModes[id] = false; }
+  updateBtnUI(id); updateLightSummary();
+  const actLbl = `${NAMES[id]}: ${act==='auto'?'AUTO':(relayStates[id]?'ON':'OFF')}`;
+  logUserAction(actLbl);
+
+  const byWho = myUserName || MY_PLATFORM;
+  const viaFB = () => {
+    if (cmdRef && fbConnected && fbVerified) {
+      cmdRef.set({action: act, id: id, by: byWho, timestamp: nextTs()}).catch(() => toast("❌ કનેક્શન નથી"));
+    } else toast("❌ મોડ્યુલ ઓફલાઈન છે");
+  };
+  if (localConnected) {
+    const url = act === 'toggle'
+      ? `http://${LOCAL_IP}/toggle?id=${id}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`
+      : `http://${LOCAL_IP}/auto?id=${id}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`;
+    fetch(url, {signal: AbortSignal.timeout(1500)})
+      .then(() => setTimeout(pollLocalOnce, 120))
+      .catch(() => { localConnected = false; viaFB(); });
+  } else viaFB();
+}
+
+function masterCmd(act) {
+  if (isBlockedSelf) { toast("🚫 તમને એડમિન દ્વારા બ્લોક કરવામાં આવ્યા છે"); return; }
+  if (!localConnected && !fbVerified) {
+    toast((curModeStr === '' || curModeStr === 'checking') ? "⏳ કનેક્ટ થઈ રહ્યું છે..." : "❌ મોડ્યુલ બંધ (OFFLINE) છે");
+    return;
+  }
+  if (navigator.vibrate) navigator.vibrate(25);
+  const now = Date.now();
+  for (let i = 0; i < TOTAL_RELAYS; i++) {
+    pendingLocks[i] = now;
+    if (act === 'all_on') { relayStates[i] = 1; manualModes[i] = true; }
+    else if (act === 'all_off') { relayStates[i] = 0; manualModes[i] = true; }
+    else if (act === 'all_auto') { manualModes[i] = false; }
+    updateBtnUI(i);
+  }
+  updateLightSummary();
+  const lbl = act.replace('_', ' ').toUpperCase();
+  logUserAction(lbl);
+  toast("⚡ " + lbl + " SENT!");
+
+  const byWho = myUserName || MY_PLATFORM;
+  const viaFB = () => {
+    if (cmdRef && fbConnected && fbVerified) cmdRef.set({action: act, id: 0, by: byWho, timestamp: nextTs()}).catch(()=>{});
+  };
+  if (localConnected) {
+    fetch(`http://${LOCAL_IP}/master?act=${act}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`, {signal: AbortSignal.timeout(2000)})
+      .then(() => setTimeout(pollLocalOnce, 250))
+      .catch(() => { localConnected = false; viaFB(); });
+  } else viaFB();
+}
+
+function switchView(v) {
+  $('view-dash').style.display = v === 'dash' ? 'block' : 'none';
+  $('view-sett').style.display = v === 'sett' ? 'block' : 'none';
+  $('tab-dash').classList.toggle('act', v === 'dash');
+  $('tab-sett').classList.toggle('act', v === 'sett');
+  if (v === 'sett') {
+    buildSettingsUI();
+    updateBackupUI();
+    if (localConnected) loadLocalSettings();
+  }
+}
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = "toast-show"; setTimeout(() => t.className = "", 2600); }
+
+function updateLocalClock() {
+  if (document.hidden) return;
+  if (fbVerified && !localConnected && (Date.now() - lastEspBeat > 12000)) {
+    fbVerified = false; setMode('offline');
+  }
+  if (!localConnected && !fbVerified) {
+    const now = new Date();
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    let h12 = now.getHours() % 12 || 12;
+    let m = String(now.getMinutes()).padStart(2, '0'), s = String(now.getSeconds()).padStart(2, '0');
+    const clk = `${days[now.getDay()]} ${h12}:${m}:${s} ${now.getHours()>=12?'PM':'AM'}`;
+    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) syncPresence(false);
+  else {
+    if (fbVerified && Date.now() - lastEspBeat > 8000) lastEspBeat = Date.now() - 8000;
+    updateLocalClock(); pollLocalOnce();
+    if (!fbAuthed) initFB(); else syncPresence(true);
+  }
+});
+window.addEventListener('pagehide', () => syncPresence(false));
+window.addEventListener('online', () => { if (!fbAuthed) initFB(); else syncPresence(true); pollLocalOnce(); });
+
+// ⚡ INSTANT BOOT
+buildDashboardGrid();
+buildChakraImage();
+updateBackupUI();
+updateLocalClock();
+setInterval(updateLocalClock, 1000);
+bootFirebase();
+startLocalPoll();
+checkFirstTimeName();
+
+if (!IS_APP && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js?v=7').catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
