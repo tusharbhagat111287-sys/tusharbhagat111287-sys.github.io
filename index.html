@@ -706,7 +706,8 @@ try {
 let fbAppInited = false, fbAuthed = false, fbListenersAttached = false;
 let fbConnected = false, fbVerified = false, localConnected = false, localPolling = false;
 let lastEspTime = '', lastEspSeq = null, lastEspBeat = 0, fbVerifyTimer = null;
-let curModeStr = '', lastAutoTimeSync = 0, localPollTimer = null;
+let curModeStr = '', lastAutoTimeSync = 0, lastUserCmdAt = 0, localPollTimer = null;
+let espClockOffsetMs = 0, espClockSynced = false, syncedToastShown = false;
 let lastClockTxt = '', lastNextTxt = '', lastTempTxt = '', lastWifiTxt = '', lastStatusTxt = '';
 let settBuilt = false, lastCmdTs = 0;
 
@@ -997,33 +998,37 @@ function pushSettingsNow(fullData, okMsg, onDone) {
 /* ====== DUAL MODE ENGINE (ONLINE FIREBASE + OFFLINE ESP32 DIRECT) ====== */
 function nextTs() { const now = Date.now(); lastCmdTs = now > lastCmdTs ? now : lastCmdTs + 1; return lastCmdTs; }
 
-function isRecentEspTime(tStr) {
-  if (!tStr) return false;
-  const s = String(tStr).trim().toUpperCase();
+function parseEspDriftMs(d) {
+  if (!d) return null;
+  if (d.ep && Number(d.ep) > 1700000000) {
+    const phoneLocalEpoch = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 1000);
+    return (Number(d.ep) - phoneLocalEpoch) * 1000;
+  }
+  if (!d.time) return null;
+  const s = String(d.time).trim().toUpperCase();
   const m = s.match(/(?:(SUN|MON|TUE|WED|THU|FRI|SAT)\s+)?(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?/);
-  if (!m) return false;
-  const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
-  const dayTok = m[1] || null;
+  if (!m) return null;
   let h = parseInt(m[2], 10);
   const min = parseInt(m[3], 10), sec = parseInt(m[4], 10), ap = m[5] || null;
   if (ap === 'PM' && h < 12) h += 12;
   else if (ap === 'AM' && h === 12) h = 0;
-  if (h > 23 || min > 59 || sec > 59) return false;
+  if (h > 23 || min > 59 || sec > 59) return null;
   const now = new Date();
   const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const espSec = h * 3600 + min * 60 + sec;
-  let diff = Math.abs(nowSec - espSec), wrapped = false;
-  if (diff > 43200) { diff = 86400 - diff; wrapped = true; }
-  if (diff > 18) return false;
-  if (dayTok) {
-    const espDay = days.indexOf(dayTok), nowDay = now.getDay();
-    if (!wrapped && espDay !== nowDay) return false;
-    if (wrapped) { const dd = (espDay - nowDay + 7) % 7; if (dd !== 1 && dd !== 6) return false; }
-  }
-  return true;
+  let diff = espSec - nowSec;
+  if (diff > 43200) diff -= 86400;
+  if (diff < -43200) diff += 86400;
+  return diff * 1000;
+}
+
+function isRecentEspTime(tStr, epVal) {
+  const drift = parseEspDriftMs({ time: tStr, ep: epVal });
+  return (drift !== null && Math.abs(drift) <= 18000);
 }
 
 function clearOfflineUI(msg) {
+  espClockSynced = false; espClockOffsetMs = 0;
   const mBox = $('statusMsg');
   if (mBox) { mBox.style.color = '#ff4d6d'; mBox.style.borderLeftColor = '#ff4d6d'; mBox.textContent = msg || 'MODULE OFFLINE (POWER OFF)'; lastStatusTxt = mBox.textContent; }
   const ns = $('nextSch'); if (ns) ns.textContent = '--'; lastNextTxt = '';
@@ -1032,20 +1037,25 @@ function clearOfflineUI(msg) {
   const eb = $('espBadge'); if (eb) eb.style.display = 'none';
 }
 
-function syncModuleTime(mode) {
-  if (Date.now() - lastAutoTimeSync < 15000) return;
-  lastAutoTimeSync = Date.now();
-  const n = new Date();
+function syncModuleTime(mode, forceNow) {
+  const nowMs = Date.now();
+  if (!forceNow && nowMs - lastAutoTimeSync < 8000) return;
+  if (nowMs - lastUserCmdAt < 900) {
+    setTimeout(() => syncModuleTime(mode, forceNow), 1000);
+    return;
+  }
+  lastAutoTimeSync = nowMs;
   if (mode === 'local') {
-    fetch(`http://${LOCAL_IP}/sync_time?y=${n.getFullYear()}&mo=${n.getMonth()+1}&d=${n.getDate()}&h=${n.getHours()}&mi=${n.getMinutes()}&s=${n.getSeconds()}`, {signal: AbortSignal.timeout(2000)}).catch(()=>{});
+    const n = new Date(Date.now() + 120);
+    fetch(`http://${LOCAL_IP}/sync_time?y=${n.getFullYear()}&mo=${n.getMonth()+1}&d=${n.getDate()}&h=${n.getHours()}&mi=${n.getMinutes()}&s=${n.getSeconds()}`, {signal: AbortSignal.timeout(1800)})
+      .then(() => { espClockOffsetMs = 0; espClockSynced = true; setTimeout(pollLocalOnce, 80); })
+      .catch(()=>{});
   } else if (mode === 'online' && cmdRef && fbConnected && fbVerified && !isBlockedSelf) {
-    setTimeout(() => {
-      if (!cmdRef || !fbConnected || !fbVerified || isBlockedSelf) return;
-      cmdRef.set({
-        action: 'sync_time', y: n.getFullYear(), mo: n.getMonth()+1, d: n.getDate(),
-        h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds(), timestamp: nextTs()
-      }).catch(()=>{});
-    }, 600);
+    const n = new Date(Date.now() + 350);
+    cmdRef.set({
+      action: 'sync_time', y: n.getFullYear(), mo: n.getMonth()+1, d: n.getDate(),
+      h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds(), timestamp: nextTs()
+    }).then(() => { espClockOffsetMs = 0; espClockSynced = true; }).catch(()=>{});
   }
 }
 
@@ -1057,12 +1067,12 @@ function setMode(mode) {
     lbl.className = 'mode-online'; lbl.textContent = '🟢 ONLINE (Firebase Cloud)';
     badge.className = 'badge'; badge.textContent = 'ONLINE';
     mip.textContent = 'Module Connected';
-    syncModuleTime('online');
+    syncModuleTime('online', true);
   } else if (mode === 'local') {
     lbl.className = 'mode-local'; lbl.textContent = '🟡 LOCAL (ESP32 Direct)';
     badge.className = 'badge local'; badge.textContent = 'LOCAL';
     mip.textContent = LOCAL_IP;
-    syncModuleTime('local');
+    syncModuleTime('local', true);
   } else if (mode === 'checking') {
     lbl.className = 'mode-local'; lbl.textContent = '⏳ CHECKING MODULE...';
     badge.className = 'badge local'; badge.textContent = 'WAIT';
@@ -1140,7 +1150,7 @@ function attachFBListeners() {
 
     if (lastEspTime === '') {
       lastEspTime = tStr; lastEspSeq = seqVal;
-      if (isRecentEspTime(tStr)) {
+      if (isRecentEspTime(tStr, d ? d.ep : 0)) {
         lastEspBeat = Date.now(); fbConnected = true; fbVerified = true;
         clearTimeout(fbVerifyTimer);
         if (!localConnected) setMode('online');
@@ -1187,20 +1197,15 @@ function initFB() {
       statusRef = db.ref("/status");
       setRef = db.ref("/settings");
       fbAppInited = true;
+      // ⚡ 0.0s Instant Attach (Auth ની રાહ જોયા વગર સીધું કનેક્ટ!)
+      fbAuthed = true;
+      attachFBListeners();
       if (typeof firebase.auth === 'function') {
-        firebase.auth().onAuthStateChanged(user => {
-          if (user) { fbAuthed = true; attachFBListeners(); }
-          else {
-            firebase.auth().signInAnonymously().catch(() => {
-              fbAuthed = true; attachFBListeners();
-            });
-          }
-        });
-      } else { fbAuthed = true; attachFBListeners(); }
-    } else if (!fbAuthed) {
-      if (typeof firebase.auth === 'function') {
-        firebase.auth().signInAnonymously().catch(() => { fbAuthed = true; attachFBListeners(); });
-      } else { fbAuthed = true; attachFBListeners(); }
+        firebase.auth().signInAnonymously().catch(() => {});
+      }
+    } else if (!fbListenersAttached) {
+      fbAuthed = true;
+      attachFBListeners();
     }
   } catch(e) { fbConnected = false; fbVerified = false; }
 }
@@ -1249,8 +1254,11 @@ async function pollLocalOnce() {
 function startLocalPoll() {
   if (localPollTimer) return;
   pollLocalOnce();
-  localPollTimer = setInterval(pollLocalOnce, 1000);
-  setInterval(() => { if (!fbAuthed && !document.hidden) initFB(); }, 4000);
+  localPollTimer = setInterval(() => {
+    if (localConnected) pollLocalOnce();
+    else if (Date.now() % 1000 < 500) pollLocalOnce();
+  }, 450);
+  setInterval(() => { if (!fbListenersAttached && !document.hidden) initFB(); }, 3000);
 }
 
 /* 🎛️ UI BUILD & UPDATE (EXACT ORIGINAL BUTTONS) */
@@ -1391,9 +1399,25 @@ function updateLightSummary() {
 
 function updateUI(d) {
   const nowTime = Date.now();
-  if (d.time && (localConnected || fbVerified)) {
-    const clk = String(d.time);
-    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+  if ((d.time || d.ep) && (localConnected || fbVerified)) {
+    const drift = parseEspDriftMs(d);
+    if (drift !== null) {
+      if (Math.abs(drift) <= 2500) {
+        espClockOffsetMs = 0;
+        espClockSynced = true;
+      } else {
+        espClockOffsetMs = drift;
+        espClockSynced = true;
+        // 🕒 જો ESP32 ની ઘડિયાળ ૨ સેકન્ડથી વધુ આગળ-પાછળ હોય તો ઓટો-સિંક કરો
+        if (nowTime - lastAutoTimeSync >= 10000) {
+          syncModuleTime(localConnected ? 'local' : 'online', true);
+        }
+      }
+      renderLiveClock();
+    } else if (d.time) {
+      const clk = String(d.time);
+      if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+    }
   }
   if (d.nextSch !== undefined) {
     const nt = String(d.nextSch);
@@ -1427,7 +1451,7 @@ function updateUI(d) {
   }
 
   for (let i = 0; i < TOTAL_RELAYS; i++) {
-    if (nowTime - pendingLocks[i] > 1800) {
+    if (nowTime - pendingLocks[i] > 1200) {
       if (d.s && d.s[i] !== undefined) relayStates[i] = d.s[i];
       if (d.m && d.m[i] !== undefined) manualModes[i] = d.m[i];
     }
@@ -1443,7 +1467,7 @@ function cmd(act, id) {
     return;
   }
   if (navigator.vibrate) navigator.vibrate(12);
-  pendingLocks[id] = Date.now();
+  lastUserCmdAt = Date.now(); pendingLocks[id] = lastUserCmdAt;
   if (act === 'toggle') { relayStates[id] = relayStates[id] == 1 ? 0 : 1; manualModes[id] = true; }
   else if (act === 'auto') { manualModes[id] = false; }
   updateBtnUI(id); updateLightSummary();
@@ -1461,7 +1485,7 @@ function cmd(act, id) {
       ? `http://${LOCAL_IP}/toggle?id=${id}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`
       : `http://${LOCAL_IP}/auto?id=${id}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`;
     fetch(url, {signal: AbortSignal.timeout(1500)})
-      .then(() => setTimeout(pollLocalOnce, 120))
+      .then(() => { setTimeout(pollLocalOnce, 60); setTimeout(pollLocalOnce, 200); })
       .catch(() => { localConnected = false; viaFB(); });
   } else viaFB();
 }
@@ -1473,7 +1497,7 @@ function masterCmd(act) {
     return;
   }
   if (navigator.vibrate) navigator.vibrate(25);
-  const now = Date.now();
+  const now = Date.now(); lastUserCmdAt = now;
   for (let i = 0; i < TOTAL_RELAYS; i++) {
     pendingLocks[i] = now;
     if (act === 'all_on') { relayStates[i] = 1; manualModes[i] = true; }
@@ -1492,7 +1516,7 @@ function masterCmd(act) {
   };
   if (localConnected) {
     fetch(`http://${LOCAL_IP}/master?act=${act}&by=${encodeURIComponent(byWho)}&_t=${Date.now()}`, {signal: AbortSignal.timeout(2000)})
-      .then(() => setTimeout(pollLocalOnce, 250))
+      .then(() => { setTimeout(pollLocalOnce, 100); setTimeout(pollLocalOnce, 280); })
       .catch(() => { localConnected = false; viaFB(); });
   } else viaFB();
 }
@@ -1511,19 +1535,23 @@ function switchView(v) {
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = "toast-show"; setTimeout(() => t.className = "", 2600); }
 
+function renderLiveClock() {
+  const baseMs = (localConnected || fbVerified) && espClockSynced ? (Date.now() + espClockOffsetMs) : Date.now();
+  const now = new Date(baseMs);
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  let h12 = now.getHours() % 12 || 12;
+  let hh = String(h12).padStart(2, '0');
+  let m = String(now.getMinutes()).padStart(2, '0'), s = String(now.getSeconds()).padStart(2, '0');
+  const clk = `${days[now.getDay()]} ${hh}:${m}:${s} ${now.getHours()>=12?'PM':'AM'}`;
+  if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
+}
+
 function updateLocalClock() {
   if (document.hidden) return;
   if (fbVerified && !localConnected && (Date.now() - lastEspBeat > 12000)) {
     fbVerified = false; setMode('offline');
   }
-  if (!localConnected && !fbVerified) {
-    const now = new Date();
-    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-    let h12 = now.getHours() % 12 || 12;
-    let m = String(now.getMinutes()).padStart(2, '0'), s = String(now.getSeconds()).padStart(2, '0');
-    const clk = `${days[now.getDay()]} ${h12}:${m}:${s} ${now.getHours()>=12?'PM':'AM'}`;
-    if (lastClockTxt !== clk) { lastClockTxt = clk; $('clock').textContent = clk; }
-  }
+  renderLiveClock();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -1531,7 +1559,8 @@ document.addEventListener('visibilitychange', () => {
   else {
     if (fbVerified && Date.now() - lastEspBeat > 8000) lastEspBeat = Date.now() - 8000;
     updateLocalClock(); pollLocalOnce();
-    if (!fbAuthed) initFB(); else syncPresence(true);
+    if (!fbListenersAttached) initFB(); else syncPresence(true);
+    if (localConnected) syncModuleTime('local', false); else if (fbVerified) syncModuleTime('online', false);
   }
 });
 window.addEventListener('pagehide', () => syncPresence(false));
@@ -1542,7 +1571,7 @@ buildDashboardGrid();
 buildChakraImage();
 updateBackupUI();
 updateLocalClock();
-setInterval(updateLocalClock, 1000);
+setInterval(updateLocalClock, 250);
 bootFirebase();
 startLocalPoll();
 checkFirstTimeName();
